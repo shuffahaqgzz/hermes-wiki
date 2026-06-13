@@ -1,32 +1,32 @@
 ---
-title: Cron 调度与自动化工作流
+title: Cron Scheduling and Automated Workflows
 created: 2026-04-07
 updated: 2026-04-07
 type: concept
 tags: [architecture, cron, automation, scheduling]
-sources: [hermes-agent 源码分析 2026-04-07]
+sources: [hermes-agent source code analysis 2026-04-07]
 ---
 
-# Cron 调度与自动化工作流
+# Cron Scheduling and Automated Workflows
 
-## 设计原理
+## Design Principles
 
-Hermes 内置 Cron 调度器，支持**自然语言定时任务**，可以自动执行重复性工作并将结果推送到任意平台。
+Hermes has built-in Cron scheduler, supporting **natural language scheduled tasks**, can automatically execute repetitive work and push results to any platform.
 
-## Cron 工具
+## Cron Tool
 
 ```python
 # tools/cronjob_tools.py
 
 def cronjob(
     action: str,           # create/list/update/pause/resume/remove
-    prompt: str = None,    # 任务提示
-    schedule: str = None,  # 调度表达式
-    name: str = None,      # 任务名称
-    deliver: str = None,   # 投递目标
-    job_id: str = None,    # 任务 ID
+    prompt: str = None,    # task prompt
+    schedule: str = None,  # schedule expression
+    name: str = None,      # task name
+    deliver: str = None,   # delivery target
+    job_id: str = None,    # task ID
 ) -> dict:
-    """管理定时任务"""
+    """Manage scheduled tasks"""
     
     if action == "create":
         return _create_job(prompt, schedule, name, deliver)
@@ -42,54 +42,54 @@ def cronjob(
         return _remove_job(job_id)
 ```
 
-## 调度器
+## Scheduler
 
-调度器使用**模块级函数**架构（非类），由 Gateway 每 60 秒调用 `tick()` 驱动：
+Scheduler uses **module-level function** architecture (not class), driven by Gateway calling `tick()` every 60 seconds:
 
 ```python
-# cron/scheduler.py — 模块级函数架构
+# cron/scheduler.py — module-level function architecture
 
 def tick():
-    """由 Gateway 每 60 秒调用一次，检查并执行到期任务"""
+    """Called by Gateway every 60 seconds, check and execute due tasks"""
     now = datetime.now()
-    jobs = _load_jobs()  # 从 jobs.json 加载
+    jobs = _load_jobs()  # load from jobs.json
     for job in jobs.values():
         if _should_run(job, now):
             run_job(job)
 
 def run_job(job: dict):
-    """执行单个任务"""
-    # 创建新的 Agent 实例
+    """Execute single task"""
+    # Create new Agent instance
     agent = AIAgent(
         model=job.get("model"),
         platform="cron",
         enabled_toolsets=job.get("toolsets", ["terminal", "web", "file"]),
     )
     
-    # 执行任务
+    # Execute task
     result = agent.run_conversation(job["prompt"])
     
-    # 投递结果
+    # Deliver result
     if job.get("deliver"):
         _deliver_result(job["deliver"], result)
 
 async def _deliver_result(target: str, result: dict):
-    """投递结果到目标平台"""
+    """Deliver result to target platform"""
     ...
 ```
 
-## 任务数据结构
+## Task Data Structure
 
-任务以**纯 dict** 形式存储在 `jobs.json` 中（非类）：
+Tasks stored as **pure dict** in `jobs.json` (not class):
 
 ```python
-# cron/jobs.py — 任务是纯 dict，存储在 jobs.json
+# cron/jobs.py — tasks are pure dict, stored in jobs.json
 
-# 任务 dict 结构示例
+# Task dict structure example
 job = {
     "id": "daily-report",
-    "prompt": "生成今日工作总结报告",
-    "schedule": "0 18 * * *",       # cron 表达式
+    "prompt": "Generate today's work summary report",
+    "schedule": "0 18 * * *",       # cron expression
     "name": "daily-report",
     "deliver": "telegram",
     "model": "gpt-4",
@@ -100,16 +100,16 @@ job = {
     "next_run": "2026-04-07T18:00:00",
 }
 
-# 调度表达式支持格式：
-# - cron: "0 9 * * *" (每天 9 点)
-# - 相对: "30m", "every 2h", "daily"
+# Schedule expression supported formats:
+# - cron: "0 9 * * *" (daily at 9am)
+# - relative: "30m", "every 2h", "daily"
 # - ISO: "2026-04-08T09:00:00"
 ```
 
-## 投递目标
+## Delivery Targets
 
 ```python
-# 已知投递平台
+# Known delivery platforms
 _KNOWN_DELIVERY_PLATFORMS = {
     "telegram", "discord", "slack", "whatsapp", "signal",
     "matrix", "mattermost", "homeassistant",
@@ -118,76 +118,76 @@ _KNOWN_DELIVERY_PLATFORMS = {
 }
 
 async def _deliver_result(target: str, result: dict):
-    """投递结果到目标"""
+    """Deliver result to target"""
     if target == "origin":
-        # 返回到原始聊天（通过 Gateway）
+        # Return to original chat (via Gateway)
         await self.gateway.send_message(result["final_response"])
     elif target == "local":
-        # 保存到本地文件
+        # Save to local file
         output_dir = get_hermes_home() / "cron" / "output"
         output_dir.mkdir(parents=True, exist_ok=True)
         output_file = output_dir / f"{self.job_id}.txt"
         output_file.write_text(result["final_response"])
     elif target in DELIVER_TARGETS:
-        # 通过平台发送
+        # Send via platform
         await self.platform_send(target, result["final_response"])
 ```
 
-## 使用示例
+## Usage Examples
 
 ```python
-# 创建每日报告任务
+# Create daily report task
 cronjob(
     action="create",
     name="daily-report",
-    prompt="生成今日工作总结报告，包括完成的任务、待办事项和明日计划",
-    schedule="0 18 * * *",  # 每天 18:00
+    prompt="Generate today's work summary report, including completed tasks, todos and tomorrow's plan",
+    schedule="0 18 * * *",  # Daily at 18:00
     deliver="telegram",
 )
 
-# 创建每小时检查任务
+# Create hourly check task
 cronjob(
     action="create",
     name="hourly-check",
-    prompt="检查服务器状态，如有异常发送告警",
+    prompt="Check server status, send alert if abnormal",
     schedule="every 1h",
     deliver="origin",
 )
 
-# 创建一次性任务
+# Create one-time task
 cronjob(
     action="create",
     name="backup-database",
-    prompt="备份数据库并上传到云存储",
-    schedule="2026-04-08T02:00:00",  # ISO 时间
+    prompt="Backup database and upload to cloud storage",
+    schedule="2026-04-08T02:00:00",  # ISO time
     deliver="local",
 )
 ```
 
-## 网关集成
+## Gateway Integration
 
 ```bash
-# 启动 Gateway（包含调度器）
+# Start Gateway (includes scheduler)
 hermes gateway start
 
-# Gateway 每 60 秒调用 scheduler.tick()
-# 调度器无独立事件循环，由 Gateway 驱动
+# Gateway calls scheduler.tick() every 60 seconds
+# Scheduler has no independent event loop, driven by Gateway
 ```
 
-## 优越性分析
+## Advantages Analysis
 
-### 与其他 Agent 框架对比
+### Comparison with Other Agent Frameworks
 
-| 特性 | Hermes | Claude Code | Cursor |
+| Feature | Hermes | Claude Code | Cursor |
 |------|--------|-------------|--------|
-| 内置调度器 | ✅ | ❌ | ❌ |
-| 自然语言调度 | ✅ | ❌ | ❌ |
-| 多平台投递 | ✅ 14 平台 | ❌ | ❌ |
-| Cron 表达式 | ✅ | ❌ | ❌ |
-| 相对时间 | ✅ "30m", "every 2h" | ❌ | ❌ |
-| 任务管理 | ✅ CLI/Gateway | ❌ | ❌ |
+| Built-in scheduler | ✅ | ❌ | ❌ |
+| Natural language scheduling | ✅ | ❌ | ❌ |
+| Multi-platform delivery | ✅ 14 platforms | ❌ | ❌ |
+| Cron expressions | ✅ | ❌ | ❌ |
+| Relative time | ✅ "30m", "every 2h" | ❌ | ❌ |
+| Task management | ✅ CLI/Gateway | ❌ | ❌ |
 
-## 配置
+## Configuration
 
 ```yaml
 # ~/.hermes/config.yaml
@@ -197,15 +197,15 @@ cron:
   output_dir: "~/.hermes/cron/output"
 ```
 
-## 相关页面
+## Related Pages
 
-- [[messaging-gateway-architecture]] — 网关驱动调度器 tick() 循环
-- [[hook-system-architecture]] — 网关事件钩子与 Cron 任务的协作
-- [[gateway-session-management]] — 会话 origin 用于 Cron 投递路由
+- [[messaging-gateway-architecture]] — Gateway drives scheduler tick() loop
+- [[hook-system-architecture]] — Gateway event hooks and Cron task collaboration
+- [[gateway-session-management]] — Session origin for Cron delivery routing
 
-## 相关文件
+## Related Files
 
-- `tools/cronjob_tools.py` — Cron 工具
-- `cron/scheduler.py` — 调度器
-- `cron/jobs.py` — 任务定义
-- `gateway/run.py` — 网关集成
+- `tools/cronjob_tools.py` — Cron tool
+- `cron/scheduler.py` — Scheduler
+- `cron/jobs.py` — Task definitions
+- `gateway/run.py` — Gateway integration

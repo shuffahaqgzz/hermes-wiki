@@ -4,16 +4,16 @@ created: 2026-04-07
 updated: 2026-04-07
 type: concept
 tags: [toolset, tool, tool-registry, architecture]
-sources: [hermes-agent 源码分析 2026-04-07]
+sources: [hermes-agent source code analysis 2026-04-07]
 ---
 
-# 工具集系统
+# Toolsets System
 
-## 概述
+## Overview
 
-Toolsets 是 Hermes Agent 的**工具分组系统**，允许将工具组合成有意义的集合，并为不同场景/平台启用不同的工具集。
+Toolsets is the **tool grouping system** for Hermes Agent, allowing tools to be combined into meaningful collections and enabling different toolsets for different scenarios/platforms.
 
-## 核心设计
+## Core Design
 
 ```python
 # toolsets.py
@@ -52,56 +52,56 @@ _HERMES_CORE_TOOLS = [
 ]
 ```
 
-## 工具集定义
+## Toolset Definitions
 
 ```python
 TOOLSETS = {
-    # 基础工具集
+    # Basic toolset
     "web": {
         "description": "Web research and content extraction tools",
         "tools": ["web_search", "web_extract"],
-        "includes": []  # 不包含其他工具集
+        "includes": []  # Does not include other toolsets
     },
     
-    # 组合工具集
+    # Composite toolset
     "debugging": {
         "description": "Debugging and troubleshooting toolkit",
         "tools": ["terminal", "process"],
-        "includes": ["web", "file"]  # 组合其他工具集
+        "includes": ["web", "file"]  # Combines other toolsets
     },
     
-    # 平台特定工具集
+    # Platform-specific toolset
     "hermes-telegram": {
         "description": "Telegram bot toolset",
-        "tools": _HERMES_CORE_TOOLS,  # 使用核心工具列表
+        "tools": _HERMES_CORE_TOOLS,  # Uses core tool list
         "includes": []
     },
     
     "hermes-acp": {
         "description": "Editor integration (VS Code, Zed, JetBrains)",
-        "tools": [...],  # 编码专用，无消息/音频/clarify
+        "tools": [...],  # Coding-specific, no messaging/audio/clarify
         "includes": []
     },
     
     "hermes-api-server": {
         "description": "OpenAI-compatible API server",
-        "tools": [...],  # 完整工具集，无交互 UI 工具
+        "tools": [...],  # Full toolset, no interactive UI tools
         "includes": []
     },
     
-    # 注意："all" 不是 TOOLSETS 的一个条目
-    # 它在 resolve_toolset() 中作为特殊情况处理
+    # Note: "all" is not an entry in TOOLSETS
+    # It is handled as a special case in resolve_toolset()
     # if name in {"all", "*"}: ...
 }
 ```
 
-## 递归解析
+## Recursive Resolution
 
 ```python
 def resolve_toolset(name: str, visited: Set[str] = None) -> List[str]:
-    """递归解析工具集，处理组合依赖"""
+    """Recursively resolve toolsets, handling composite dependencies"""
     
-    # 特殊别名：all 或 *
+    # Special alias: all or *
     if name in {"all", "*"}:
         all_tools = set()
         for toolset_name in get_toolset_names():
@@ -109,17 +109,17 @@ def resolve_toolset(name: str, visited: Set[str] = None) -> List[str]:
             all_tools.update(resolved)
         return list(all_tools)
     
-    # 循环检测
+    # Cycle detection
     if name in visited:
-        return []  # 静默返回
+        return []  # Silent return
     
     visited.add(name)
     toolset = TOOLSETS.get(name)
     
-    # 收集直接工具
+    # Collect direct tools
     tools = set(toolset.get("tools", []))
     
-    # 递归解析包含的工具集
+    # Recursively resolve included toolsets
     for included_name in toolset.get("includes", []):
         included_tools = resolve_toolset(included_name, visited)
         tools.update(included_tools)
@@ -127,35 +127,35 @@ def resolve_toolset(name: str, visited: Set[str] = None) -> List[str]:
     return list(tools)
 ```
 
-## 平台工具集
+## Platform Toolsets
 
-| 工具集 | 平台 | 特点 |
-|--------|------|------|
-| `hermes-cli` | 终端 CLI | 完整工具集 |
-| `hermes-telegram` | Telegram | 完整工具集 |
-| `hermes-discord` | Discord | 完整工具集 |
-| `hermes-whatsapp` | WhatsApp | 完整工具集 |
-| `hermes-slack` | Slack | 完整工具集 |
-| `hermes-signal` | Signal | 完整工具集 |
-| `hermes-homeassistant` | Home Assistant | 智能家居控制 |
-| `hermes-email` | Email (IMAP/SMTP) | 邮件交互 |
-| `hermes-sms` | SMS (Twilio) | 短信，字符限制 |
-| `hermes-mattermost` | Mattermost | 自托管团队消息 |
-| `hermes-matrix` | Matrix | 去中心化加密消息 |
-| `hermes-dingtalk` | 钉钉 | 企业消息 |
-| `hermes-feishu` | 飞书/Lark | 企业消息 |
-| `hermes-wecom` | 企业微信 | 企业微信消息 |
-| `hermes-webhook` | Webhook | 接收外部事件 |
-| `hermes-acp` | 编辑器集成 | 编码专用 |
-| `hermes-api-server` | HTTP API | 通过 HTTP 访问 |
+| Toolset | Platform | Features |
+|---------|----------|----------|
+| `hermes-cli` | Terminal CLI | Full toolset |
+| `hermes-telegram` | Telegram | Full toolset |
+| `hermes-discord` | Discord | Full toolset |
+| `hermes-whatsapp` | WhatsApp | Full toolset |
+| `hermes-slack` | Slack | Full toolset |
+| `hermes-signal` | Signal | Full toolset |
+| `hermes-homeassistant` | Home Assistant | Smart home control |
+| `hermes-email` | Email (IMAP/SMTP) | Email interaction |
+| `hermes-sms` | SMS (Twilio) | SMS, character limit |
+| `hermes-mattermost` | Mattermost | Self-hosted team messaging |
+| `hermes-matrix` | Matrix | Decentralized encrypted messaging |
+| `hermes-dingtalk` | DingTalk | Enterprise messaging |
+| `hermes-feishu` | Feishu/Lark | Enterprise messaging |
+| `hermes-wecom` | WeCom | Enterprise WeChat messaging |
+| `hermes-webhook` | Webhook | Receive external events |
+| `hermes-acp` | Editor integration | Coding-specific |
+| `hermes-api-server` | HTTP API | Access via HTTP |
 
-## 插件扩展
+## Plugin Extensions
 
-工具集支持插件动态注册：
+Toolsets support dynamic plugin registration:
 
 ```python
 def _get_plugin_toolset_names() -> Set[str]:
-    """返回插件注册的工具集名称"""
+    """Return toolset names registered by plugins"""
     from tools.registry import registry
     return {
         entry.toolset
@@ -164,22 +164,22 @@ def _get_plugin_toolset_names() -> Set[str]:
     }
 ```
 
-## 工具注册表
+## Tool Registry
 
 ```python
 # tools/registry.py
 class ToolRegistry:
     def register(self, name, toolset, schema, handler, ...):
-        """注册工具到中央注册表（需要 toolset 参数）"""
+        """Register a tool to the central registry (requires toolset parameter)"""
     
     def get_schema(self, name):
-        """获取工具的 schema 定义"""
+        """Get the schema definition for a tool"""
     
     def get_all_tool_names(self):
-        """获取所有已注册工具名称"""
+        """Get all registered tool names"""
 ```
 
-每个工具文件在导入时自动注册：
+Each tool file auto-registers on import:
 
 ```python
 # tools/terminal_tool.py
@@ -194,9 +194,9 @@ registry.register(
 )
 ```
 
-## 工具启用/禁用
+## Tool Enable/Disable
 
-通过 `hermes tools` 命令或配置管理：
+Managed via the `hermes tools` command or configuration:
 
 ```yaml
 # ~/.hermes/config.yaml
@@ -206,27 +206,27 @@ tools:
     discord: ["text_to_speech"]
 ```
 
-## 文件依赖链
+## File Dependency Chain
 
 ```
-tools/registry.py  (无依赖 — 被所有工具文件导入)
+tools/registry.py  (no dependencies — imported by all tool files)
        ↑
-tools/*.py  (每个在导入时调用 registry.register())
+tools/*.py  (each calls registry.register() on import)
        ↑
-model_tools.py  (导入 tools/registry + 触发工具发现)
+model_tools.py  (imports tools/registry + triggers tool discovery)
        ↑
 run_agent.py, cli.py, batch_runner.py, environments/
 ```
 
-## 相关页面
+## Related Pages
 
-- [[tool-registry-architecture]] — 中央工具注册表（Registry 按 toolset 组织工具）
-- [[model-tools-dispatch]] — 工具编排层通过 toolset 过滤工具定义
-- [[mcp-and-plugins]] — 插件动态注册扩展工具集
+- [[tool-registry-architecture]] — Central tool registry (Registry organizes tools by toolset)
+- [[model-tools-dispatch]] — Tool orchestration layer filters tool definitions by toolset
+- [[mcp-and-plugins]] — Plugins dynamically register to extend toolsets
 
-## 相关文件
+## Related Files
 
-- `toolsets.py` — Toolset 定义和解析
-- `tools/registry.py` — 中央工具注册表
-- `model_tools.py` — 工具编排，`_discover_tools()`, `handle_function_call()`
-- `hermes_cli/tools_config.py` — 工具启用/禁用配置
+- `toolsets.py` — Toolset definitions and resolution
+- `tools/registry.py` — Central tool registry
+- `model_tools.py` — Tool orchestration, `_discover_tools()`, `handle_function_call()`
+- `hermes_cli/tools_config.py` — Tool enable/disable configuration

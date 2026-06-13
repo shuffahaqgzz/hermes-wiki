@@ -1,5 +1,5 @@
 ---
-title: 大型工具结果处理与上下文保护
+title: Large Tool Result Handling and Context Protection
 created: 2026-04-07
 updated: 2026-04-11
 type: concept
@@ -7,63 +7,63 @@ tags: [architecture, context-management, performance]
 sources: [tools/tool_result_storage.py, tools/budget_config.py, run_agent.py]
 ---
 
-# 大型工具结果处理与上下文保护
+# Large Tool Result Handling and Context Protection
 
-## 设计原理
+## Design Principles
 
-工具可能返回大型结果（如 `search_files` 搜索整个代码库、`terminal` 执行长输出命令）。如果直接放入对话历史，会快速消耗上下文窗口。Hermes 实现了**智能文件化机制**，将大型结果保存到磁盘，只保留预览。
+Tools can return large results (e.g., `search_files` searching an entire codebase, `terminal` executing commands with long output). If placed directly into conversation history, they would rapidly consume the context window. Hermes implements an **intelligent persistence mechanism** that saves large results to disk while retaining only previews.
 
-## 三层溢出防护
+## Three-Layer Overflow Protection
 
-大型工具结果通过三层机制递进防护（`tools/tool_result_storage.py` + `tools/budget_config.py`）：
+Large tool results are protected through three progressive layers (`tools/tool_result_storage.py` + `tools/budget_config.py`):
 
 ```text
-Layer 1: 工具内截断        — 各工具自己预截断输出（search_files 等）
-Layer 2: 单结果持久化      — 超 100K 字符 → 写入 sandbox 磁盘，context 只保留 1.5K 预览
-Layer 3: 轮次聚合预算      — 单轮所有结果合计超 200K → 最大的溢出到磁盘
+Layer 1: In-tool truncation   — Each tool pre-truncates its own output (search_files, etc.)
+Layer 2: Single result persist — Over 100K chars → writes to sandbox disk, context keeps only 1.5K preview
+Layer 3: Turn aggregate budget — All results in a single turn exceed 200K total → largest overflow to disk
 ```
 
-### 阈值配置（`tools/budget_config.py`）
+### Threshold Configuration (`tools/budget_config.py`)
 
 ```python
-DEFAULT_RESULT_SIZE_CHARS  = 100_000   # Layer 2: 单结果持久化阈值
-DEFAULT_TURN_BUDGET_CHARS  = 200_000   # Layer 3: 轮次聚合上限
-DEFAULT_PREVIEW_SIZE_CHARS = 1_500     # 持久化后的内联预览大小
+DEFAULT_RESULT_SIZE_CHARS  = 100_000   # Layer 2: Single result persistence threshold
+DEFAULT_TURN_BUDGET_CHARS  = 200_000   # Layer 3: Turn aggregate limit
+DEFAULT_PREVIEW_SIZE_CHARS = 1_500     # Inline preview size after persistence
 
-# read_file 被 pin 为 ∞，防止"持久化→读取→再持久化"死循环
+# read_file is pinned to ∞, prevents "persistence→reads→re-persistence" death loop
 PINNED_THRESHOLDS = {"read_file": float("inf")}
 ```
 
-阈值解析优先级：`PINNED_THRESHOLDS > tool_overrides > registry per-tool > default`
+Threshold resolution priority: `PINNED_THRESHOLDS > tool_overrides > registry per-tool > default`
 
-### Layer 2: 单结果持久化（`maybe_persist_tool_result()`）
+### Layer 2: Single Result Persistence (`maybe_persist_tool_result()`)
 
-工具返回后，如果输出超过阈值：
-1. 通过 `env.execute()` 将完整结果写入 sandbox 的 `/tmp/hermes-results/{tool_use_id}.txt`
-2. context 内容替换为 `<persisted-output>` 标签，包含 1,500 字符预览 + 文件路径
-3. agent 可通过 `read_file` 访问完整输出
-4. sandbox 写入失败时回退为内联截断
+After a tool returns, if output exceeds threshold:
+1. Via `env.execute()`, writes full result to sandbox at `/tmp/hermes-results/{tool_use_id}.txt`
+2. Context content replaced with `<persisted-output>` tag containing 1,500 char preview + file path
+3. Agent can access full output via `read_file`
+4. Falls back to inline truncation if sandbox write fails
 
-### Layer 3: 轮次聚合预算（`enforce_turn_budget()`）
+### Layer 3: Turn Aggregate Budget (`enforce_turn_budget()`)
 
-单轮内如果多个中等大小结果合计超过 200K 字符：
-- 按大小降序排列未持久化的结果
-- 逐个溢出到磁盘，直到总量低于预算
+If multiple medium-sized results within a single turn exceed 200K chars total:
+- Sort non-persisted results by size descending
+- Overflow to disk one by one until total is under budget
 
-这层捕获的是"单个不超限但合计超限"的场景。
+This layer catches the "each individual result is under limit but combined total exceeds limit" scenario.
 
-## 上下文窗口保护
+## Context Window Protection
 
-### 预飞行压缩
+### Preflight Compression
 
 ```python
-# 在进入主循环之前，检查加载的对话历史是否已超过上下文阈值
+# Before entering main loop, check if loaded conversation history already exceeds context threshold
 if (
     self.compression_enabled
     and len(messages) > self.context_compressor.protect_first_n
                     + self.context_compressor.protect_last_n + 1
 ):
-    # 包含工具 schema tokens — 多工具时可能增加 20-30K+ tokens
+    # Include tool schema tokens — can add 20-30K+ tokens with many tools
     _preflight_tokens = estimate_request_tokens_rough(
         messages,
         system_prompt=active_system_prompt or "",
@@ -71,17 +71,17 @@ if (
     )
     
     if _preflight_tokens >= self.context_compressor.threshold_tokens:
-        # 主动压缩，而不是等待 API 错误
-        for _pass in range(3):  # 最多 3 轮
+        # Proactively compress rather than waiting for API error
+        for _pass in range(3):  # Max 3 passes
             _orig_len = len(messages)
             messages, active_system_prompt = self._compress_context(...)
             if len(messages) >= _orig_len:
-                break  # 无法进一步压缩
+                break  # Cannot compress further
             if _preflight_tokens < self.context_compressor.threshold_tokens:
-                break  # 已低于阈值
+                break  # Already below threshold
 ```
 
-### 413 错误处理
+### 413 Error Handling
 
 ```python
 is_payload_too_large = (
@@ -95,49 +95,49 @@ if is_payload_too_large:
     if compression_attempts > max_compression_attempts:
         return {"error": "Request payload too large: max compression attempts reached."}
     
-    # 尝试压缩后重试
+    # Attempt compression then retry
     messages, active_system_prompt = self._compress_context(...)
     if len(messages) < original_len:
-        time.sleep(2)  # 压缩后短暂暂停
+        time.sleep(2)  # Brief pause after compression
         restart_with_compressed_messages = True
         break
 ```
 
-### 上下文长度错误检测
+### Context Length Error Detection
 
 ```python
 is_context_length_error = any(phrase in error_msg for phrase in [
     'context length', 'context size', 'maximum context',
     'token limit', 'too many tokens', 'reduce the length',
     'exceeds the limit', 'context window',
-    'request entity too large',  # OpenRouter/Nous 413 安全网
+    'request entity too large',  # OpenRouter/Nous 413 safety net
     'prompt is too long',  # Anthropic
     'prompt exceeds max length',  # Z.AI / GLM
 ])
 
-# 启发式：Anthropic 有时返回通用 400 错误
+# Heuristic: Anthropic sometimes returns generic 400 error
 if not is_context_length_error and status_code == 400:
     ctx_len = getattr(self.context_compressor, 'context_length', 200000)
     is_large_session = approx_tokens > ctx_len * 0.4 or len(api_messages) > 80
     is_generic_error = len(error_msg.strip()) < 30
     if is_large_session and is_generic_error:
-        is_context_length_error = True  # 视为上下文溢出
+        is_context_length_error = True  # Treat as context overflow
 
-# 服务器断开也可能是上下文过大
+# Server disconnect may also indicate context too large
 if not is_context_length_error and not status_code:
     _is_server_disconnect = (
         'server disconnected' in error_msg
         or 'peer closed connection' in error_msg
     )
     if _is_server_disconnect and approx_tokens > ctx_len * 0.6:
-        is_context_length_error = True  # 视为上下文溢出
+        is_context_length_error = True  # Treat as context overflow
 ```
 
-### 429 长上下文层级错误
+### 429 Long Context Tier Error
 
 ```python
-# Anthropic 返回 429 "Extra usage is required for long context requests"
-# 当 Claude Max 订阅不包含 1M 上下文层级时
+# Anthropic returns 429 "Extra usage is required for long context requests"
+# When Claude Max subscription doesn't include 1M context tier
 _is_long_context_tier_error = (
     status_code == 429
     and "extra usage" in error_msg
@@ -146,18 +146,18 @@ _is_long_context_tier_error = (
 )
 
 if _is_long_context_tier_error:
-    _reduced_ctx = 200000  # 降级到标准层级 200K
+    _reduced_ctx = 200000  # Downgrade to standard tier 200K
     compressor.context_length = _reduced_ctx
     compressor.threshold_tokens = int(_reduced_ctx * compressor.threshold_percent)
-    # 不持久化 — 这是订阅层级限制，不是模型能力
+    # Don't persist — this is a subscription tier limit, not model capability
     compressor._context_probe_persistable = False
 ```
 
-## 代理安全写入
+## Safe Stdio Writer
 
 ```python
 class _SafeWriter:
-    """透明 stdio 包装器，捕获 broken pipe 的 OSError/ValueError"""
+    """Transparent stdio wrapper that catches broken pipe OSError/ValueError"""
     
     def write(self, data):
         try:
@@ -172,32 +172,32 @@ class _SafeWriter:
             pass
 
 def _install_safe_stdio() -> None:
-    """包装 stdout/stderr，使尽力而为的控制台输出不会崩溃 Agent"""
+    """Wrap stdout/stderr so best-effort console output won't crash Agent"""
     for stream_name in ("stdout", "stderr"):
         stream = getattr(sys, stream_name, None)
         if stream is not None and not isinstance(stream, _SafeWriter):
             setattr(sys, stream_name, _SafeWriter(stream))
 ```
 
-**为什么需要？**
-- systemd 服务/Docker 容器中，stdout/stderr 管道可能不可用
-- 子代理线程退出后，共享 stdout 句柄可能已关闭
-- 防止 `OSError: [Errno 5] Input/output error` 崩溃 Agent
+**Why needed?**
+- In systemd services/Docker containers, stdout/stderr pipes may be unavailable
+- After child agent threads exit, shared stdout handles may be closed
+- Prevents `OSError: [Errno 5] Input/output error` from crashing Agent
 
-## Surrogate 字符清理
+## Surrogate Character Cleanup
 
 ```python
 _SURROGATE_RE = re.compile(r'[\ud800-\udfff]')
 
 def _sanitize_surrogates(text: str) -> str:
-    """将孤立代理码点替换为 U+FFFD（替换字符）"""
+    """Replace isolated surrogate code points with U+FFFD (replacement character)"""
     if _SURROGATE_RE.search(text):
         return _SURROGATE_RE.sub('\ufffd', text)
     return text
 
-# 代理在 UTF-8 中无效，会使 OpenAI SDK 中的 json.dumps() 崩溃
+# Surrogates are invalid in UTF-8, will crash json.dumps() in OpenAI SDK
 def _sanitize_messages_surrogates(messages: list) -> bool:
-    """清理消息列表中所有字符串内容的代理字符"""
+    """Clean surrogate characters from all string content in message list"""
     found = False
     for msg in messages:
         content = msg.get("content")
@@ -207,11 +207,11 @@ def _sanitize_messages_surrogates(messages: list) -> bool:
     return found
 ```
 
-**为什么需要？**
-- 剪贴板粘贴富文本（Google Docs, Word）可能注入孤立代理
-- 会导致 JSON 序列化崩溃
+**Why needed?**
+- Clipboard paste of rich text (Google Docs, Word) may inject isolated surrogates
+- Will cause JSON serialization to crash
 
-## 预算警告清理
+## Budget Warning Cleanup
 
 ```python
 _BUDGET_WARNING_RE = re.compile(
@@ -220,7 +220,7 @@ _BUDGET_WARNING_RE = re.compile(
 )
 
 def _strip_budget_warnings_from_history(messages: list) -> None:
-    """从工具结果消息中移除预算压力警告"""
+    """Remove budget pressure warnings from tool result messages"""
     for msg in messages:
         if not isinstance(msg, dict) or msg.get("role") != "tool":
             continue
@@ -228,7 +228,7 @@ def _strip_budget_warnings_from_history(messages: list) -> None:
         if not isinstance(content, str) or "_budget_warning" not in content and "[BUDGET" not in content:
             continue
         
-        # 尝试 JSON 解析（常见情况）
+        # Try JSON parsing (common case)
         try:
             parsed = json.loads(content)
             if isinstance(parsed, dict) and "_budget_warning" in parsed:
@@ -238,46 +238,46 @@ def _strip_budget_warnings_from_history(messages: list) -> None:
         except (json.JSONDecodeError, TypeError):
             pass
         
-        # 回退：从纯文本工具结果中移除模式
+        # Fallback: remove pattern from plain text tool results
         cleaned = _BUDGET_WARNING_RE.sub("", content).strip()
         if cleaned != content:
             msg["content"] = cleaned
 ```
 
-**为什么需要？**
-- 预算警告是**轮次作用域**信号，不应泄漏到重放历史
-- GPT 系列模型会将其解释为仍然活跃的指令，避免在后续所有轮次中调用工具
+**Why needed?**
+- Budget warnings are **turn-scoped** signals, should not leak into replay history
+- GPT series models will interpret them as still-active instructions, avoiding tool calls in all subsequent turns
 
-## 优越性分析
+## Excellence Analysis
 
-### 上下文节省
+### Context Savings
 
-| 场景 | 无保护 | 有保护 | 节省 |
+| Scenario | Without Protection | With Protection | Savings |
 |------|--------|--------|------|
-| 大型搜索输出 | 100K chars | 1.5K + 文件引用 | ~98.5% |
-| 长终端输出 | 50K chars | 1.5K + 文件引用 | ~97% |
-| 预飞行压缩 | 等待 API 错误 | 主动压缩 | 避免失败 |
+| Large search output | 100K chars | 1.5K + file reference | ~98.5% |
+| Long terminal output | 50K chars | 1.5K + file reference | ~97% |
+| Preflight compression | Wait for API error | Proactive compression | Avoid failure |
 
-### 与其他 Agent 框架对比
+### Comparison with Other Agent Frameworks
 
-| 特性 | Hermes | Cursor | OpenCode |
+| Feature | Hermes | Cursor | OpenCode |
 |------|--------|--------|----------|
-| 大型结果文件化 | ✅ 自动 | ✅ 自动 | ❌ 截断 |
-| 可配置阈值 | ✅ BudgetConfig | ❌ 固定 | N/A |
-| 预飞行压缩 | ✅ | ✅ | ❌ |
-| Surrogate 清理 | ✅ | ❌ | ❌ |
-| 预算警告清理 | ✅ | N/A | N/A |
-| 安全 stdio | ✅ | N/A | N/A |
+| Large result fileization | ✅ Automatic | ✅ Automatic | ❌ Truncation |
+| Configurable thresholds | ✅ BudgetConfig | ❌ Fixed | N/A |
+| Preflight compression | ✅ | ✅ | ❌ |
+| Surrogate cleanup | ✅ | ❌ | ❌ |
+| Budget warning cleanup | ✅ | N/A | N/A |
+| Safe stdio | ✅ | N/A | N/A |
 
-## 相关页面
+## Related Pages
 
-- [[context-compressor-architecture]] — 上下文压缩与预飞行压缩机制
-- [[parallel-tool-execution]] — 并行工具执行产生大型结果的场景
-- [[model-tools-dispatch]] — 工具结果经过统一格式处理
+- [[context-compressor-architecture]] — Context compression and preflight compression mechanism
+- [[parallel-tool-execution]] — Scenarios where parallel tool execution produces large results
+- [[model-tools-dispatch]] — Tool results go through unified format processing
 
-## 相关文件
+## Related Files
 
-- `tools/tool_result_storage.py` — 三层溢出防护（Layer 2 + Layer 3）
-- `tools/budget_config.py` — 阈值配置与优先级解析
-- `run_agent.py` — Surrogate 清理、预算警告清理
-- `agent/context_compressor.py` — 上下文压缩
+- `tools/tool_result_storage.py` — Three-layer overflow protection (Layer 2 + Layer 3)
+- `tools/budget_config.py` — Threshold configuration and priority resolution
+- `run_agent.py` — Surrogate cleanup, budget warning cleanup
+- `agent/context_compressor.py` — Context compression

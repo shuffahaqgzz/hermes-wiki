@@ -1,54 +1,54 @@
 ---
-title: 模糊匹配引擎 — 8 策略链
+title: Fuzzy Matching Engine — 8 Strategy Chain
 created: 2026-04-07
 updated: 2026-04-07
 type: concept
 tags: [architecture, tool, reliability, fuzzy-matching]
-sources: [hermes-agent 源码分析 2026-04-07]
+sources: [hermes-agent source code analysis 2026-04-07]
 ---
 
-# 模糊匹配引擎 — 8 策略链
+# Fuzzy Matching Engine — 8 Strategy Chain
 
-## 设计原理
+## Design Principles
 
-当 Agent 修改文件时，需要找到要替换的文本。LLM 生成的文本可能与原文有细微差异（空格、缩进、转义序列等）。Hermes 实现了 **8 策略链**，从精确匹配逐步降级到模糊匹配，最大化匹配成功率。
+When Agent modifies files, it needs to find the text to replace. LLM-generated text may have subtle differences from original (spaces, indentation, escape sequences, etc.). Hermes implements **8 strategy chain**, gradually degrading from exact match to fuzzy match, maximizing match success rate.
 
-灵感来自 OpenCode 的模糊匹配实现。
+Inspired by OpenCode's fuzzy matching implementation.
 
-## 8 策略链
+## 8 Strategy Chain
 
 ```python
 strategies = [
-    ("exact", _strategy_exact),                    # 1. 精确匹配
-    ("line_trimmed", _strategy_line_trimmed),      # 2. 逐行修剪
-    ("whitespace_normalized", _strategy_whitespace_normalized),  # 3. 空白规范化
-    ("indentation_flexible", _strategy_indentation_flexible),    # 4. 缩进灵活
-    ("escape_normalized", _strategy_escape_normalized),          # 5. 转义规范化
-    ("trimmed_boundary", _strategy_trimmed_boundary),            # 6. 边界修剪
-    ("block_anchor", _strategy_block_anchor),      # 7. 块锚定
-    ("context_aware", _strategy_context_aware),    # 8. 上下文感知
+    ("exact", _strategy_exact),                    # 1. Exact match
+    ("line_trimmed", _strategy_line_trimmed),      # 2. Line trimmed
+    ("whitespace_normalized", _strategy_whitespace_normalized),  # 3. Whitespace normalized
+    ("indentation_flexible", _strategy_indentation_flexible),    # 4. Indentation flexible
+    ("escape_normalized", _strategy_escape_normalized),          # 5. Escape normalized
+    ("trimmed_boundary", _strategy_trimmed_boundary),            # 6. Trimmed boundary
+    ("block_anchor", _strategy_block_anchor),      # 7. Block anchor
+    ("context_aware", _strategy_context_aware),    # 8. Context aware
 ]
 
 for strategy_name, strategy_fn in strategies:
     matches = strategy_fn(content, old_string)
     if matches:
-        # 找到匹配 → 执行替换
+        # Found match → execute replacement
         if len(matches) > 1 and not replace_all:
-            return content, 0, f"找到 {len(matches)} 个匹配，请提供更多上下文"
+            return content, 0, f"Found {len(matches)} matches, please provide more context"
         new_content = _apply_replacements(content, matches, new_string)
         return new_content, len(matches), None
 
-# 所有策略都失败
-return content, 0, "未找到匹配"
+# All strategies failed
+return content, 0, "No match found"
 ```
 
-## 策略详解
+## Strategy Details
 
-### 策略 1：精确匹配
+### Strategy 1: Exact Match
 
 ```python
 def _strategy_exact(content, pattern):
-    """直接字符串匹配"""
+    """Direct string matching"""
     matches = []
     start = 0
     while True:
@@ -60,84 +60,84 @@ def _strategy_exact(content, pattern):
     return matches
 ```
 
-**适用场景：** LLM 生成的文本与原文完全一致
+**Use case:** LLM-generated text exactly matches original
 
-### 策略 2：逐行修剪
+### Strategy 2: Line Trimmed
 
 ```python
 def _strategy_line_trimmed(content, pattern):
-    """逐行去除首尾空白后匹配"""
+    """Match after removing leading/trailing whitespace per line"""
     pattern_lines = [line.strip() for line in pattern.split('\n')]
     pattern_normalized = '\n'.join(pattern_lines)
     
     content_lines = content.split('\n')
     content_normalized_lines = [line.strip() for line in content_lines]
     
-    # 在规范化内容中查找，映射回原始位置
+    # Find in normalized content, map back to original position
     return _find_normalized_matches(...)
 ```
 
-**适用场景：** LLM 生成的文本每行首尾有多余空格
+**Use case:** LLM-generated text has extra spaces at line start/end
 
-### 策略 3：空白规范化
+### Strategy 3: Whitespace Normalized
 
 ```python
 def _strategy_whitespace_normalized(content, pattern):
-    """将多个空格/制表符折叠为单个空格"""
+    """Collapse multiple spaces/tabs to single space"""
     def normalize(s):
         return re.sub(r'[ \t]+', ' ', s)
     
     pattern_normalized = normalize(pattern)
     content_normalized = normalize(content)
     
-    # 在规范化内容中查找，映射回原始位置
+    # Find in normalized content, map back to original position
     return _map_normalized_positions(content, content_normalized, matches)
 ```
 
-**适用场景：** LLM 生成的文本空格数量不一致
+**Use case:** LLM-generated text has inconsistent space count
 
-### 策略 4：缩进灵活
+### Strategy 4: Indentation Flexible
 
 ```python
 def _strategy_indentation_flexible(content, pattern):
-    """完全忽略缩进差异"""
+    """Completely ignore indentation differences"""
     content_stripped_lines = [line.lstrip() for line in content.split('\n')]
     pattern_lines = [line.lstrip() for line in pattern.split('\n')]
     
-    # 去除所有前导空白后匹配
+    # Match after removing all leading whitespace
     return _find_normalized_matches(...)
 ```
 
-**适用场景：** LLM 生成的文本缩进级别不同
+**Use case:** LLM-generated text has different indentation levels
 
-### 策略 5：转义规范化
+### Strategy 5: Escape Normalized
 
 ```python
 def _strategy_escape_normalized(content, pattern):
-    """将转义序列转换为实际字符"""
+    """Convert escape sequences to actual characters"""
     def unescape(s):
         return s.replace('\\n', '\n').replace('\\t', '\t').replace('\\r', '\r')
     
     pattern_unescaped = unescape(pattern)
     if pattern_unescaped == pattern:
-        return []  # 无转义序列，跳过
+        return []  # No escape sequences, skip
     
     return _strategy_exact(content, pattern_unescaped)
 ```
 
-**适用场景：** LLM 生成的文本包含字面转义序列
+**Use case:** LLM-generated text contains literal escape sequences
 
-### 策略 6：边界修剪
+### Strategy 6: Trimmed Boundary
 
 ```python
 def _strategy_trimmed_boundary(content, pattern):
-    """仅修剪首行和尾行的空白"""
+    """Only trim whitespace from first and last lines"""
     pattern_lines = pattern.split('\n')
     pattern_lines[0] = pattern_lines[0].strip()
     if len(pattern_lines) > 1:
         pattern_lines[-1] = pattern_lines[-1].strip()
     
-    # 在内容中滑动窗口匹配
+    # Sliding window match in content
     for i in range(len(content_lines) - pattern_line_count + 1):
         block_lines = content_lines[i:i + pattern_line_count]
         check_lines = block_lines.copy()
@@ -149,14 +149,14 @@ def _strategy_trimmed_boundary(content, pattern):
             matches.append(...)
 ```
 
-**适用场景：** 仅首尾行有空白差异
+**Use case:** Only first/last lines have whitespace differences
 
-### 策略 7：块锚定
+### Strategy 7: Block Anchor
 
 ```python
 def _strategy_block_anchor(content, pattern):
-    """基于首尾行锚定，中间部分使用相似度匹配"""
-    # Unicode 规范化
+    """Anchor on first/last lines, use similarity matching for middle"""
+    # Unicode normalization
     norm_pattern = _unicode_normalize(pattern)
     norm_content = _unicode_normalize(content)
     
@@ -164,97 +164,97 @@ def _strategy_block_anchor(content, pattern):
     first_line = pattern_lines[0].strip()
     last_line = pattern_lines[-1].strip()
     
-    # 查找首尾行匹配的位置
+    # Find positions where first/last lines match
     for i in range(len(norm_content_lines) - pattern_line_count + 1):
         if (norm_content_lines[i].strip() == first_line and 
             norm_content_lines[i + pattern_line_count - 1].strip() == last_line):
             
-            # 计算中间部分的相似度
+            # Calculate similarity of middle part
             content_middle = '\n'.join(norm_content_lines[i+1:i+pattern_line_count-1])
             pattern_middle = '\n'.join(pattern_lines[1:-1])
             similarity = SequenceMatcher(None, content_middle, pattern_middle).ratio()
             
-            # 阈值：唯一匹配 0.10，多候选 0.30
+            # Threshold: unique match 0.10, multiple candidates 0.30
             threshold = 0.10 if candidate_count == 1 else 0.30
             if similarity >= threshold:
                 matches.append(...)
 ```
 
-**适用场景：** 首尾行匹配，中间内容有细微差异
+**Use case:** First/last lines match, middle content has subtle differences
 
-### 策略 8：上下文感知
+### Strategy 8: Context Aware
 
 ```python
 def _strategy_context_aware(content, pattern):
-    """逐行相似度匹配，50% 阈值"""
+    """Line-by-line similarity matching, 50% threshold"""
     pattern_lines = pattern.split('\n')
     content_lines = content.split('\n')
     
     for i in range(len(content_lines) - pattern_line_count + 1):
         block_lines = content_lines[i:i + pattern_line_count]
         
-        # 计算逐行相似度
+        # Calculate line-by-line similarity
         high_similarity_count = 0
         for p_line, c_line in zip(pattern_lines, block_lines):
             sim = SequenceMatcher(None, p_line.strip(), c_line.strip()).ratio()
-            if sim >= 0.80:  # 单行 80% 相似度
+            if sim >= 0.80:  # Single line 80% similarity
                 high_similarity_count += 1
         
-        # 需要至少 50% 的行具有高相似度
+        # Need at least 50% of lines with high similarity
         if high_similarity_count >= len(pattern_lines) * 0.5:
             matches.append(...)
 ```
 
-**适用场景：** 整体内容有 50% 以上行相似
+**Use case:** Overall content has 50%+ similar lines
 
-## Unicode 规范化
+## Unicode Normalization
 
 ```python
 UNICODE_MAP = {
-    "\u201c": '"', "\u201d": '"',  # 智能双引号
-    "\u2018": "'", "\u2019": "'",  # 智能单引号
-    "\u2014": "--", "\u2013": "-", # 破折号
-    "\u2026": "...", "\u00a0": " ", # 省略号和不间断空格
+    "\u201c": '"', "\u201d": '"',  # Smart double quotes
+    "\u2018": "'", "\u2019": "'",  # Smart single quotes
+    "\u2014": "--", "\u2013": "-", # Em/en dashes
+    "\u2026": "...", "\u00a0": " ", # Ellipsis and non-breaking space
 }
 
 def _unicode_normalize(text: str) -> str:
-    """将 Unicode 字符规范化为标准 ASCII 等价物"""
+    """Normalize Unicode characters to standard ASCII equivalents"""
     for char, repl in UNICODE_MAP.items():
         text = text.replace(char, repl)
     return text
 ```
 
-## 优越性分析
+## Advantages Analysis
 
-### 匹配成功率
+### Match Success Rate
 
-| 场景 | 精确匹配 | 8 策略链 |
+| Scenario | Exact Match | 8 Strategy Chain |
 |------|----------|----------|
-| 完全一致 | ✅ | ✅ |
-| 首尾空格差异 | ❌ | ✅ 策略 2/6 |
-| 缩进差异 | ❌ | ✅ 策略 4 |
-| 转义序列差异 | ❌ | ✅ 策略 5 |
-| 智能引号 | ❌ | ✅ 策略 7 |
-| 中间内容微调 | ❌ | ✅ 策略 7/8 |
+| Completely identical | ✅ | ✅ |
+| Leading/trailing space differences | ❌ | ✅ Strategy 2/6 |
+| Indentation differences | ❌ | ✅ Strategy 4 |
+| Escape sequence differences | ❌ | ✅ Strategy 5 |
+| Smart quotes | ❌ | ✅ Strategy 7 |
+| Middle content tweaks | ❌ | ✅ Strategy 7/8 |
 
-### 与其他工具对比
+### Comparison with Other Tools
 
-| 特性 | Hermes | sed/awk | Cursor |
+| Feature | Hermes | sed/awk | Cursor |
 |------|--------|---------|--------|
-| 精确匹配 | ✅ | ✅ | ✅ |
-| 空白容错 | ✅ 8 策略 | ❌ | ✅ 部分 |
-| Unicode 规范化 | ✅ | ❌ | ✅ |
-| 相似度匹配 | ✅ | ❌ | ❌ |
-| 位置映射 | ✅ 精确 | N/A | ✅ |
+| Exact match | ✅ | ✅ | ✅ |
+| Whitespace tolerance | ✅ 8 strategies | ❌ | ✅ Partial |
+| Unicode normalization | ✅ | ❌ | ✅ |
+| Similarity matching | ✅ | ❌ | ❌ |
+| Position mapping | ✅ Precise | N/A | ✅ |
 
-## 相关页面
+## Related Pages
 
-- [[model-tools-dispatch]] — 工具编排与调度（调用模糊匹配的上层）
-- [[tool-registry-architecture]] — 工具注册系统（文件工具通过 registry 注册）
-- [[skills-system-architecture]] — 技能管理工具中使用模糊匹配
+- [[model-tools-dispatch]] — Tool orchestration and dispatch (upper layer calling fuzzy matching)
+- [[tool-registry-architecture]] — Tool registration system (file tools registered via registry)
+- [[skills-system-architecture]] — Skill management tools use fuzzy matching
 
-## 相关文件
+## Related Files
 
-- `tools/fuzzy_match.py` — 模糊匹配引擎实现
-- `tools/skill_manager_tool.py` — 技能管理中调用模糊匹配
-- `tools/file_tools.py` — 文件工具中调用模糊匹配
+- `tools/fuzzy_match.py` — Fuzzy matching engine implementation
+- `tools/skill_manager_tool.py` — Skill management calls fuzzy matching
+- `tools/file_tools.py` — File tools call fuzzy matching

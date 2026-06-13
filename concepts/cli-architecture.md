@@ -1,24 +1,24 @@
 ---
-title: CLI 架构与终端交互设计
+title: CLI Architecture and Terminal Interaction Design
 created: 2026-04-07
 updated: 2026-04-11
 type: concept
 tags: [architecture, cli, terminal, ux]
-sources: [hermes-agent 源码分析 2026-04-07]
+sources: [hermes-agent source code analysis 2026-04-07]
 ---
 
-# CLI 架构与终端交互设计
+# CLI Architecture and Terminal Interaction Design
 
-## 设计原理
+## Design Principles
 
-Hermes CLI 提供完整的终端用户体验：自动补全、多行编辑、流式输出、工具调用可视化。基于 `prompt_toolkit` 和 `rich` 构建。
+Hermes CLI provides complete terminal user experience: auto-completion, multi-line editing, streaming output, tool call visualization. Built on `prompt_toolkit` and `rich`.
 
-## 核心组件
+## Core Components
 
 ```python
 # cli.py
 class HermesCLI:
-    """Hermes CLI 主类"""
+    """Hermes CLI main class"""
     
     def __init__(self):
         self.agent = None
@@ -27,16 +27,16 @@ class HermesCLI:
         self.todo_store = TodoStore()
     
     def run(self):
-        """主循环"""
+        """Main loop"""
         while True:
-            user_input = self._get_input()  # prompt_toolkit 输入
+            user_input = self._get_input()  # prompt_toolkit input
             if user_input.startswith("/"):
                 self._handle_command(user_input)
             else:
                 self._handle_message(user_input)
 ```
 
-## 输入系统
+## Input System
 
 ```python
 from prompt_toolkit import PromptSession
@@ -46,13 +46,13 @@ from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
 session = PromptSession(
     history=FileHistory("~/.hermes/input_history"),
     auto_suggest=AutoSuggestFromHistory(),
-    completer=SlashCommandCompleter(),  # 定义在 hermes_cli/commands.py
+    completer=SlashCommandCompleter(),  # defined in hermes_cli/commands.py
 )
 
-user_input = session.prompt(get_active_prompt_symbol())  # 提示符号通过 skin engine 配置
+user_input = session.prompt(get_active_prompt_symbol())  # prompt symbol configured via skin engine
 ```
 
-### 斜杠命令补全
+### Slash Command Completion
 
 ```python
 class SlashCommandCompleter(Completer):
@@ -64,30 +64,30 @@ class SlashCommandCompleter(Completer):
                     yield Completion(cmd_name, start_position=-len(text[1:]))
 ```
 
-## 显示系统
+## Display System
 
 ### KawaiiSpinner
 
 ```python
 # agent/display.py
 class KawaiiSpinner:
-    """动画加载指示器"""
+    """Animated loading indicator"""
     
-    SPINNERS: dict          # 9 种命名动画集 ('dots', 'bounce', 'grow', ...)
-    KAWAII_WAITING: list     # 10 个多字符颜文字
-    KAWAII_THINKING: list    # 15 个多字符颜文字
-    THINKING_VERBS: list    # 15 个动词 ("pondering", "contemplating", "musing", "cogitating", "ruminating", ...)
+    SPINNERS: dict          # 9 named animation sets ('dots', 'bounce', 'grow', ...)
+    KAWAII_WAITING: list     # 10 multi-character kaomoji
+    KAWAII_THINKING: list    # 15 multi-character kaomoji
+    THINKING_VERBS: list    # 15 verbs ("pondering", "contemplating", "musing", "cogitating", "ruminating", ...)
     
     def show(self, message: str):
-        """显示加载动画"""
-        # 使用 Rich 面板和动画
+        """Display loading animation"""
+        # Uses Rich panels and animation
 ```
 
-### 工具调用预览
+### Tool Call Preview
 
 ```python
 def build_tool_preview(tool_name: str, args: dict) -> str:
-    """构建工具调用预览"""
+    """Build tool call preview"""
     preview = f"🔧 {tool_name}("
     for key, value in list(args.items())[:3]:
         preview += f"\n  {key}={preview_value(value)},"
@@ -95,61 +95,61 @@ def build_tool_preview(tool_name: str, args: dict) -> str:
     return preview
 
 def get_cute_tool_message(tool_name: str) -> str:
-    """获取可爱的工具执行消息"""
+    """Get cute tool execution message"""
     emoji = _get_tool_emoji(tool_name)
     return f"{emoji} Calling {tool_name}..."
 ```
 
-## Skin 引擎
+## Skin Engine
 
 ```python
 # hermes_cli/skin_engine.py
 @dataclass
 class SkinConfig:
-    """皮肤配置数据类"""
+    """Skin configuration dataclass"""
     ...
 
-# 模块级函数（非类）
+# Module-level functions (not class)
 def init_skin_from_config(): ...
 def get_active_skin() -> SkinConfig: ...
 def list_skins() -> list: ...
 def set_active_skin(name: str): ...
 
-# 配置示例
+# Configuration example
 # ~/.hermes/config.yaml
 display:
-  skin: "default"  # 或自定义皮肤名称
+  skin: "default"  # or custom skin name
 ```
 
-## 优越性分析
+## Advantages Analysis
 
-### 与其他 Agent 框架对比
+### Comparison with Other Agent Frameworks
 
-| 特性 | Hermes | Claude Code | Codex CLI |
+| Feature | Hermes | Claude Code | Codex CLI |
 |------|--------|-------------|-----------|
-| 斜杠命令补全 | ✅ 自动 | ✅ | ❌ |
-| 多行编辑 | ✅ | ✅ | ✅ |
-| 输入历史 | ✅ 文件持久化 | ✅ | ✅ |
-| 动画加载 | ✅ KawaiiSpinner | ✅ 简单 | ✅ 简单 |
-| 主题系统 | ✅ Skin Engine | ❌ | ❌ |
-| 工具调用预览 | ✅ 格式化 | ✅ | ❌ |
+| Slash command completion | ✅ Auto | ✅ | ❌ |
+| Multi-line editing | ✅ | ✅ | ✅ |
+| Input history | ✅ File persistence | ✅ | ✅ |
+| Animated loading | ✅ KawaiiSpinner | ✅ Simple | ✅ Simple |
+| Theme system | ✅ Skin Engine | ❌ | ❌ |
+| Tool call preview | ✅ Formatted | ✅ | ❌ |
 
-## 相关页面
+## Related Pages
 
-- [[configuration-and-profiles]] — 配置管理与 Profile 系统
-- [[hook-system-architecture]] — Hook 与插件扩展系统
-- [[session-search-and-sessiondb]] — 会话搜索与 SessionDB
-- [[voice-mode-architecture]] — 语音模式（Push-to-talk → STT → TTS）
-- [[skin-engine]] — 皮肤/主题自定义
-- [[context-references]] — @file/@diff/@url 引用系统
-- [[worktree-isolation]] — Git Worktree 并行隔离
-- [[code-execution-sandbox]] — 代码执行沙箱
+- [[configuration-and-profiles]] — Configuration management and Profile system
+- [[hook-system-architecture]] — Hook and plugin extension system
+- [[session-search-and-sessiondb]] — Session search and SessionDB
+- [[voice-mode-architecture]] — Voice mode (Push-to-talk → STT → TTS)
+- [[skin-engine]] — Skin/theme customization
+- [[context-references]] — @file/@diff/@url reference system
+- [[worktree-isolation]] — Git Worktree parallel isolation
+- [[code-execution-sandbox]] — Code execution sandbox
 
-## 相关文件
+## Related Files
 
-- `cli.py` — CLI 主类
-- `hermes_cli/main.py` — 入口点和子命令
-- `hermes_cli/commands.py` — 斜杠命令定义
-- `hermes_cli/dump.py` — `hermes dump` 环境摘要（纯文本，用于调试/提 issue）
-- `agent/display.py` — 显示系统
-- `hermes_cli/skin_engine.py` — 皮肤引擎
+- `cli.py` — CLI main class
+- `hermes_cli/main.py` — Entry point and subcommands
+- `hermes_cli/commands.py` — Slash command definitions
+- `hermes_cli/dump.py` — `hermes dump` environment summary (plain text, for debugging/filing issues)
+- `agent/display.py` — Display system
+- `hermes_cli/skin_engine.py` — Skin engine

@@ -9,100 +9,100 @@
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="License" height="28">
 </p>
 
-> 基于 Nous Research [Hermes Agent](https://github.com/NousResearch/hermes-agent) 源码的深度架构文档。
-> 所有页面均经过**逐行源码验证**，确保准确性与时效性。
+> Based on in-depth architecture documentation from Nous Research [Hermes Agent](https://github.com/NousResearch/hermes-agent) source code.
+> All pages are **line-by-line source code verified** to ensure accuracy and timeliness.
 
 
 ---
 
-## 目录结构
-### 核心架构
+## Directory Structure
+### Core Architecture
 
-- [agent-loop-and-prompt-assembly](concepts/agent-loop-and-prompt-assembly.md): Agent 循环、系统提示构建、平台提示、执行指导
-- [tool-registry-architecture](concepts/tool-registry-architecture.md): 中央工具注册系统，声明式注册+集中调度
-- [model-tools-dispatch](concepts/model-tools-dispatch.md): 工具编排与调度，异步桥接+动态 schema 调整+参数类型强制
-- [toolsets-system](concepts/toolsets-system.md): 工具分组系统、递归解析、14+ 平台工具集
-- [prompt-builder-architecture](concepts/prompt-builder-architecture.md): 系统提示模块化组装，注入防护+技能缓存+模型特定指导
-- [auxiliary-client-architecture](concepts/auxiliary-client-architecture.md): 辅助 LLM 客户端路由器，多 provider 解析链+自动降级
-- [provider-transport-architecture](concepts/provider-transport-architecture.md): Provider Transport ABC，统一抽象 Anthropic/Chat Completions/Responses API/Bedrock 的数据路径
+- [agent-loop-and-prompt-assembly](concepts/agent-loop-and-prompt-assembly.md): Agent loop, system prompt construction, platform prompts, execution guidance
+- [tool-registry-architecture](concepts/tool-registry-architecture.md): Central tool registration system, declarative registration + centralized dispatch
+- [model-tools-dispatch](concepts/model-tools-dispatch.md): Tool orchestration and dispatch, async bridging + dynamic schema adjustment + parameter type coercion
+- [toolsets-system](concepts/toolsets-system.md): Tool grouping system, recursive parsing, 14+ platform toolsets
+- [prompt-builder-architecture](concepts/prompt-builder-architecture.md): System prompt modular assembly, injection protection + skill caching + model-specific guidance
+- [auxiliary-client-architecture](concepts/auxiliary-client-architecture.md): Auxiliary LLM client router, multi-provider resolution chain + auto-fallback
+- [provider-transport-architecture](concepts/provider-transport-architecture.md): Provider Transport ABC, unified abstraction for Anthropic/Chat Completions/Responses API/Bedrock data paths
 
-### 记忆与会话
+### Memory & Sessions
 
-- [memory-system-architecture](concepts/memory-system-architecture.md): 三层架构（MemoryStore/MemoryManager/MemoryProvider），冻结快照模式
-- [session-search-and-sessiondb](concepts/session-search-and-sessiondb.md): FTS5 搜索 + LLM 摘要的跨会话回忆，orphan 删除策略
-- [context-compressor-architecture](concepts/context-compressor-architecture.md): 自动上下文压缩 v3，三阶段预处理（MD5 去重/Smart Collapse/参数截断）+ 结构化摘要 + OpenClaw 对比
-- [skills-and-memory-interaction](concepts/skills-and-memory-interaction.md): Skills 与 Memory 的互补关系和决策树
-- [skills-system-architecture](concepts/skills-system-architecture.md): 渐进式披露架构，技能发现、条件激活、密钥管理、插件命名空间技能、Curator 后台维护
+- [memory-system-architecture](concepts/memory-system-architecture.md): Three-layer architecture (MemoryStore/MemoryManager/MemoryProvider), frozen snapshot pattern
+- [session-search-and-sessiondb](concepts/session-search-and-sessiondb.md): Cross-session recall with FTS5 search + LLM summarization, orphan deletion strategy
+- [context-compressor-architecture](concepts/context-compressor-architecture.md): Automatic context compression v3, three-phase preprocessing (MD5 dedup/Smart Collapse/parameter truncation) + structured summary + OpenClaw comparison
+- [skills-and-memory-interaction](concepts/skills-and-memory-interaction.md): Complementary relationship and decision tree between Skills and Memory
+- [skills-system-architecture](concepts/skills-system-architecture.md): Progressive disclosure architecture, skill discovery, conditional activation, key management, plugin namespace skills, Curator background maintenance
 
-### 工具与能力
+### Tools & Capabilities
 
-- [browser-tool-architecture](concepts/browser-tool-architecture.md): 多后端浏览器自动化，accessibility tree+三层安全防护
-- [web-tools-architecture](concepts/web-tools-architecture.md): 多后端搜索/提取/爬取，LLM 智能内容压缩
-- [code-execution-sandbox](concepts/code-execution-sandbox.md): execute_code 沙箱，7 工具限制+UDS/File RPC 两种通信模式
-- [voice-mode-architecture](concepts/voice-mode-architecture.md): Push-to-talk 语音交互，STT（3 Provider）+ TTS（5 Provider，含 Gemini/xAI TTS）
-- [context-references](concepts/context-references.md): @file/@folder/@diff/@url/@git 引用系统，安全沙箱+注入量限制
-- [fuzzy-matching-engine](concepts/fuzzy-matching-engine.md): 8 策略链模糊匹配，从精确到相似度匹配
-- [large-tool-result-handling](concepts/large-tool-result-handling.md): 三层溢出防护（工具内截断/单结果持久化/轮次聚合预算）
+- [browser-tool-architecture](concepts/browser-tool-architecture.md): Multi-backend browser automation, accessibility tree + three-layer security
+- [web-tools-architecture](concepts/web-tools-architecture.md): Multi-backend search/extraction/crawling, LLM intelligent content compression
+- [code-execution-sandbox](concepts/code-execution-sandbox.md): execute_code sandbox, 7 tool restrictions + UDS/File RPC two communication modes
+- [voice-mode-architecture](concepts/voice-mode-architecture.md): Push-to-talk voice interaction, STT (3 Providers) + TTS (5 Providers, including Gemini/xAI TTS)
+- [context-references](concepts/context-references.md): @file/@folder/@diff/@url/@git reference system, security sandbox + injection volume limits
+- [fuzzy-matching-engine](concepts/fuzzy-matching-engine.md): 8-strategy chain fuzzy matching, from exact to similarity matching
+- [large-tool-result-handling](concepts/large-tool-result-handling.md): Three-layer overflow protection (in-tool truncation/single result persistence/round aggregation budget)
 
-### 性能与优化
+### Performance & Optimization
 
-- [parallel-tool-execution](concepts/parallel-tool-execution.md): 智能并发安全检测，三层分类+路径冲突检测
-- [prompt-caching-optimization](concepts/prompt-caching-optimization.md): 冻结快照保护 prefix cache，75% 成本节省
-- [smart-model-routing](concepts/smart-model-routing.md): 智能模型路由，短消息走便宜模型，AWS Bedrock/Gemini OAuth/Ollama Cloud/Tool Gateway
+- [parallel-tool-execution](concepts/parallel-tool-execution.md): Intelligent concurrency safety detection, three-layer classification + path conflict detection
+- [prompt-caching-optimization](concepts/prompt-caching-optimization.md): Frozen snapshot protects prefix cache, 75% cost savings
+- [smart-model-routing](concepts/smart-model-routing.md): Intelligent model routing, short messages use cheap models, AWS Bedrock/Gemini OAuth/Ollama Cloud/Tool Gateway
 
-### 安全与可靠性
+### Security & Reliability
 
-- [security-defense-system](concepts/security-defense-system.md): 多层防御体系 + 危险命令审批系统（manual/smart/off 三模式）
-- [interrupt-and-fault-tolerance](concepts/interrupt-and-fault-tolerance.md): 中断传播、结构化错误分类（error_classifier）、Fallback 模型链
-- [credential-pool-and-isolation](concepts/credential-pool-and-isolation.md): 多密钥自动轮换、4 种选池策略、Profile 隔离
+- [security-defense-system](concepts/security-defense-system.md): Multi-layer defense system + dangerous command approval system (manual/smart/off three modes)
+- [interrupt-and-fault-tolerance](concepts/interrupt-and-fault-tolerance.md): Interrupt propagation, structured error classification (error_classifier), Fallback model chain
+- [credential-pool-and-isolation](concepts/credential-pool-and-isolation.md): Multi-key auto-rotation, 4 pool selection strategies, Profile isolation
 
-### 多 Agent
+### Multi-Agent
 
-- [multi-agent-architecture](concepts/multi-agent-architecture.md): 4 种运行时机制（delegate_task/MoA/Background Review/send_message）
-- [configuration-and-profiles](concepts/configuration-and-profiles.md): 多 Profile 架构，完全隔离的 agent 实例（第二种多 Agent 方案）
+- [multi-agent-architecture](concepts/multi-agent-architecture.md): 4 runtime mechanisms (delegate_task/MoA/Background Review/send_message)
+- [configuration-and-profiles](concepts/configuration-and-profiles.md): Multi-Profile architecture, fully isolated agent instances (second multi-agent solution)
 
-### 平台与扩展
+### Platform & Extensions
 
-- [cli-architecture](concepts/cli-architecture.md): CLI 架构、斜杠命令、hermes dump
-- [terminal-backends](concepts/terminal-backends.md): 7 种终端后端（含 Vercel Sandbox）、统一 spawn-per-call 执行模型
-- [messaging-gateway-architecture](concepts/messaging-gateway-architecture.md): 18+ 平台统一网关（含 IRC/腾讯元宝/微信/QQ Bot），平台适配器插件化（PlatformRegistry）、代理模式、channel_prompts、角色权限
-- [gateway-session-management](concepts/gateway-session-management.md): 网关会话管理，多平台会话隔离+PII 脱敏+重置策略
-- [hook-system-architecture](concepts/hook-system-architecture.md): 双 Hook 系统（Gateway Hooks + Plugin System），register_command/dispatch_tool，Dashboard 插件
-- [mcp-and-plugins](concepts/mcp-and-plugins.md): MCP 集成、插件钩子系统、OAuth 支持
-- [skin-engine](concepts/skin-engine.md): YAML 驱动的皮肤/主题系统
-- [worktree-isolation](concepts/worktree-isolation.md): Git Worktree 并行隔离模式
-- [cron-scheduling](concepts/cron-scheduling.md): 内置调度器、自然语言调度、多平台投递
-- [trajectory-and-data-generation](concepts/trajectory-and-data-generation.md): 轨迹保存、批量运行器、RL 训练环境
+- [cli-architecture](concepts/cli-architecture.md): CLI architecture, slash commands, hermes dump
+- [terminal-backends](concepts/terminal-backends.md): 7 terminal backends (including Vercel Sandbox), unified spawn-per-call execution model
+- [messaging-gateway-architecture](concepts/messaging-gateway-architecture.md): 18+ platform unified gateway (including IRC/Tencent Yuanbao/WeChat/QQ Bot), platform adapter plugin-based (PlatformRegistry), proxy mode, channel_prompts, role permissions
+- [gateway-session-management](concepts/gateway-session-management.md): Gateway session management, multi-platform session isolation + PII desensitization + reset strategy
+- [hook-system-architecture](concepts/hook-system-architecture.md): Dual Hook system (Gateway Hooks + Plugin System), register_command/dispatch_tool, Dashboard plugin
+- [mcp-and-plugins](concepts/mcp-and-plugins.md): MCP integration, plugin hook system, OAuth support
+- [skin-engine](concepts/skin-engine.md): YAML-driven skin/theme system
+- [worktree-isolation](concepts/worktree-isolation.md): Git Worktree parallel isolation mode
+- [cron-scheduling](concepts/cron-scheduling.md): Built-in scheduler, natural language scheduling, multi-platform delivery
+- [trajectory-and-data-generation](concepts/trajectory-and-data-generation.md): Trajectory saving, batch runner, RL training environment
 
-### 更新日志
+### Changelog
 
-- [2026-04-09-update](changelog/2026-04-09-update.md): 59 commits，结构化错误分类、统一执行层、三层溢出防护、BlueBubbles 等
-- [2026-04-10-update](changelog/2026-04-10-update.md): 293 commits，Context Engine 插件化、watch_patterns、WeChat、xAI、Discord/Slack 增强
-- [2026-04-17-update](changelog/2026-04-17-update.md): 641 commits (v0.10.0)，压缩 v3、Bedrock/Gemini/Ollama 新 Provider、Tool Gateway、插件命名空间技能、钉钉 QR 认证、Dashboard 插件
-- [2026-04-18-update](changelog/2026-04-18-update.md): 410 commits post-v0.10.0，Transport ABC 重构、Shell Hooks、Delegate Orchestrator、Step Plan/AI Gateway/xAI STT/KittenTTS、WeCom QR、Subagent 观测性
-- [2026-04-29-update](changelog/2026-04-29-update.md): 182 commits (v2026.4.23)，平台适配器插件化（PlatformRegistry + IRC 参考实现）、Curator 后台技能维护、MiniMax OAuth、Vercel Sandbox、腾讯元宝、`on_session_switch`、`/reload-skills`
+- [2026-04-09-update](changelog/2026-04-09-update.md): 59 commits, structured error classification, unified execution layer, three-layer overflow protection, BlueBubbles, etc.
+- [2026-04-10-update](changelog/2026-04-10-update.md): 293 commits, Context Engine plugin-based, watch_patterns, WeChat, xAI, Discord/Slack enhancements
+- [2026-04-17-update](changelog/2026-04-17-update.md): 641 commits (v0.10.0), compression v3, Bedrock/Gemini/Ollama new Providers, Tool Gateway, plugin namespace skills, DingTalk QR auth, Dashboard plugin
+- [2026-04-18-update](changelog/2026-04-18-update.md): 410 commits post-v0.10.0, Transport ABC refactor, Shell Hooks, Delegate Orchestrator, Step Plan/AI Gateway/xAI STT/KittenTTS, WeCom QR, Subagent observability
+- [2026-04-29-update](changelog/2026-04-29-update.md): 182 commits (v2026.4.23), platform adapter plugin-based (PlatformRegistry + IRC reference implementation), Curator background skill maintenance, MiniMax OAuth, Vercel Sandbox, Tencent Yuanbao, `on_session_switch`, `/reload-skills`
 
 ---
 
-## 统计信息
+## Statistics
 
-- **概念页面**: 37 个
-- **更新日志**: 5 个
-- **源码覆盖**: 关键模块逐行验证
-- **跟踪版本**: v2026.4.23
-- **最后更新**: 2026-04-29
+- **Concept pages**: 37
+- **Changelog**: 5
+- **Source code coverage**: Key modules line-by-line verified
+- **Tracked version**: v2026.4.23
+- **Last updated**: 2026-04-29
 
 
-## 使用方式
+## Usage
 
-- **GitHub 在线浏览**: 直接点击上方目录链接
-- **Obsidian 本地知识库**: 
+- **GitHub online browsing**: Click directory links above
+- **Obsidian local knowledge base**: 
   ```bash
   git clone https://github.com/cclank/Hermes-Wiki.git ~/Hermes-Wiki
   ```
-- **配合 Hermes Agent**: 在 config.yaml 中设置 `skills.config.wiki.path: ~/Hermes-Wiki`
+- **Use with Hermes Agent**: Set `skills.config.wiki.path: ~/Hermes-Wiki` in config.yaml
 
 
 ---
 
-*本文档基于 Hermes Agent 源码分析生成。*
+*This documentation is generated based on Hermes Agent source code analysis.*
