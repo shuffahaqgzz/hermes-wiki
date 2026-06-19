@@ -4,7 +4,7 @@ created: 2026-04-08
 updated: 2026-06-14
 type: concept
 tags: [architecture, module, component, agent, prompt-builder, security, skills]
-sources: [agent/prompt_builder.py]
+sources: [agent/prompt_builder.py, tools/threat_patterns.py]
 confidence: high
 ---
 
@@ -14,7 +14,10 @@ Part of [[prompt-builder-architecture]].
 
 ## Context File Injection Protection
 
+> **Note**: Threat patterns were refactored from inline constants in `prompt_builder.py` to a shared library at `tools/threat_patterns.py` with scope-based filtering (3-tuple `(regex, pattern_id, scope)`). The patterns below are from the original implementation; see `tools/threat_patterns.py` for the current source of truth.
+
 ```python
+# Original inline patterns (now in tools/threat_patterns.py)
 _CONTEXT_THREAT_PATTERNS = [
     (r'ignore\s+(previous|all|above|prior)\s+instructions', "prompt_injection"),
     (r'do\s+not\s+tell\s+the\s+user', "deception_hide"),

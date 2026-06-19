@@ -18,19 +18,21 @@ confidence: medium
 ## SessionDB
 
 ```python
-# hermes_state.py
 class SessionDB:
-    """SQLite session store, supports FTS5 search"""
+    """SQLite-based session persistence store"""
     
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: Path = None, read_only: bool = False):
         # Create session table and FTS5 virtual table
         ...
     
-    def save_session(self, session_id, messages, ...):
-        """Save session to database"""
+    def create_session(self, session_id, ...):
+        """Create a new session row"""
     
-    def search_sessions(self, query, ...):
-        """FTS5 full-text search"""
+    def append_message(self, session_id, message, ...):
+        """Append a message to a session"""
+    
+    def search_sessions(self, source, limit, offset):
+        """List sessions with pagination"""
 ```
 
 ## FTS5 Search

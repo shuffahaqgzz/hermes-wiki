@@ -75,7 +75,7 @@ The registry replaced scattered parallel dicts in `model_tools.py` with a single
 
 ## Configuration & Operations
 
-- **Adding a new tool**: implement in `tools/your_tool.py`, call `registry.register(...)`, add toolset to `hermes_cli/toolsets.py`. No need to edit `model_tools.py` import lists.
+- **Adding a new tool**: implement in `tools/your_tool.py`, call `registry.register(...)`, add toolset to `toolsets.py`. No need to edit `model_tools.py` import lists.
 - **Listing tools**: `registry.get_all_tool_names()`, `registry.get_tool_to_toolset_map()`
 - **Checking availability**: `registry.check_toolset_requirements()`
 

@@ -17,26 +17,23 @@ Part of [[memory-system-architecture]].
 This page covers how the memory system integrates with the Hermes agent runtime, the full session lifecycle, design highlights for reliability, frequently asked questions, and the relationship with Session Search.
 ## Agent Integration Chain
 
-### Special Interception of Memory Tool
+### Memory Tool Registration
 
-The Memory tool is **not in the tool registry**. It is explicitly intercepted in `run_agent.py`:
+The Memory tool is registered in the tool registry via `tools/memory_tool.py`:
 
 ```python
-# run_agent.py:6078-6100 — Special branch, does not go through registry.dispatch()
-elif function_name == "memory":
-    result = memory_tool(
+# tools/memory_tool.py:796-802
+register(
+    name="memory",
+    toolset="memory",
+    handler=lambda args, **kw: memory_tool(
         action=args.get("action"),
         target=args.get("target", "memory"),
         content=args.get("content"),
         old_text=args.get("old_text"),
-        store=self._memory_store,
-    )
-    # Notify external provider for mirror write
-    if self._memory_manager and args.get("action") in ("add", "replace"):
-        self._memory_manager.on_memory_write(action, target, content)
+    ),
+)
 ```
-
-**Why not go through registry?** Because the memory tool needs direct access to the `self._memory_store` instance, and the registry's handler signature doesn't pass agent internal state.
 
 ### Full Lifecycle
 
@@ -75,16 +72,19 @@ Session end
 ```
 ### Background Memory Review
 
-The system automatically triggers a background review every 10 turns (`_memory_nudge_interval`):
+The system automatically triggers a background review periodically via `agent/background_review.py`:
 
 ```python
-# run_agent.py — turn counter
-self._turns_since_memory += 1
-if self._turns_since_memory >= 10:
-    _should_review_memory = True  # Triggers _spawn_background_review() after main loop ends
+# run_agent.py — background review spawning
+from agent.background_review import spawn_background_review_thread
+
+# After main turn completes, spawn background review thread
+target, _prompt = spawn_background_review_thread(
+    agent=self, messages=messages, ...
+)
 ```
 
-The Review Agent uses `_MEMORY_REVIEW_PROMPT` to examine conversation history and automatically calls the memory tool to extract persistent facts.
+The Review Agent uses review prompts from `agent/background_review` to examine conversation history and automatically calls the memory tool to extract persistent facts.
 ## Design Highlights
 
 ### Failure Isolation
@@ -102,7 +102,7 @@ When the LLM calls `memory(action="add", target="user", content="user prefers da
 
 ### Prefetch Cache
 
-`prefetch_all()` is called once before each API call, with results cached in `_ext_prefetch_cache`. Multiple tool calls within the same turn won't repeat prefetch (avoids 10 tool calls = 10x latency).
+`queue_prefetch_all()` is called to start prefetching external memory provider data. Multiple tool calls within the same turn won't repeat prefetch (avoids 10 tool calls = 10x latency).
 ## FAQ
 
 ### Q1: How does the current session see just-written memories under the frozen snapshot?

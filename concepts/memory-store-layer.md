@@ -63,7 +63,10 @@ Readers always see either the complete old file or the complete new file, with n
 
 All written content goes through 12 threat pattern detections + invisible Unicode character detection:
 
+> **Note**: Threat patterns were refactored from inline constants to a shared library at `tools/threat_patterns.py`. The patterns below are from the original implementation; see `tools/threat_patterns.py` for the current source of truth.
+
 ```python
+# Original inline patterns (now in tools/threat_patterns.py)
 _MEMORY_THREAT_PATTERNS = [
     # Prompt injection
     ("ignore previous instructions", "prompt_injection"),

@@ -91,17 +91,17 @@ Each command execution:
 ## Environment Context
 
 ```python
-# environments/tool_context.py
+# tools/environments/base.py
 
-class ToolContext:
-    """Tool execution context"""
+class BaseEnvironment(ABC):
+    """Common interface and unified execution flow for all Hermes backends.
+    Subclasses implement _run_bash() and cleanup().
+    """
+    _stdin_mode: str = "pipe"  # "pipe" or "heredoc"
+    _snapshot_timeout: int = 30
     
-    def __init__(self, environment: BaseEnvironment):
-        self.environment = environment
-        self.working_directory = "/root"
-        self.env_vars = {}
-    
-    async def run_command(self, command: str, **kwargs) -> dict:
+    async def execute(self, command: str, ...) -> dict:
+        """Execute command with session snapshot sourcing, CWD tracking"""
         return await self.environment.run_command(
             command,
             workdir=self.working_directory,
@@ -184,4 +184,4 @@ terminal:
 
 - `tools/terminal_tool.py` — Terminal tool
 - `tools/environments/` — 6 backend implementations
-- `environments/tool_context.py` — Tool execution context
+- `tools/environments/base.py` — BaseEnvironment ABC, ProcessHandle

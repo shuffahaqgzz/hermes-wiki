@@ -10,7 +10,7 @@ confidence: high
 
 # Smart Model Routing
 
-> **Note**: This page covers the **collaboration of multiple modules**, not just `agent/smart_model_routing.py`. `smart_model_routing.py` itself is only a lightweight ~195-line heuristic module responsible for cheap/strong message routing (deciding whether to use a cheap model or a strong model to handle the current message). The broader model infrastructure discussed on this page — metadata resolution, context length probing, model switching pipeline — is distributed across the following four core modules.
+> **Note**: This page covers the **collaboration of multiple modules** across the model infrastructure — metadata resolution, context length probing, model switching pipeline — distributed across the following core modules.
 
 Smart Model Routing is Hermes Agent's **model metadata resolution and automatic context length detection** system, composed of four core modules:
 

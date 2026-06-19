@@ -259,3 +259,28 @@ All splits follow pattern: original → overview (<150 lines) + sub-pages (<200 
 3. **Raft Platform** — Wake-channel bridge, content-free hints, auto-spawn bridge
 4. **Kanban Auto-Subscribe** — kanban_create auto-subscribes to completion/block events
 5. **xAI TTS** — Speed 0.7–1.5, optimize_streaming_latency 0–2, rich speech tag rewrite via auxiliary LLM
+
+## [2026-06-19] fix | CRITICAL file path/entity corrections (12 pages)
+### Audit Results
+Full audit of 75 concept pages against Hermes v0.16.0 source code found 54+ discrepancies:
+- 17 CRITICAL (wrong file path / non-existent entity)
+- 22 MEDIUM (wrong function signature / class name / line count)
+- 15+ LOW (line number offset / outdated description)
+
+### Fixes Applied (CRITICAL)
+- `memory-system-architecture.md` — removed non-existent `builtin_memory_provider.py`
+- `smart-model-routing.md` — removed reference to non-existent `smart_model_routing.py`
+- `smart-model-routing-providers.md` — removed non-existent `minimax_oauth_provider.py`
+- `terminal-backends.md` — fixed non-existent `environments/tool_context.py` → `tools/environments/base.py`
+- `trajectory-and-data-generation.md` — replaced 4 non-existent env files with actual components
+- `prompt-builder-details.md` — added note about threat patterns refactor to `tools/threat_patterns.py`
+- `memory-store-layer.md` — added note about threat patterns refactor
+- `session-search-and-sessiondb.md` — fixed SessionDB methods and signatures
+- `memory-agent-integration-and-lifecycle.md` — fixed memory tool registration, background review, prefetch
+- `interrupt-and-fault-tolerance.md` — fixed `tools/credential_pool.py` → `agent/credential_pool.py`
+- `provider-transport-architecture.md` — added `agent/` prefix to all transport file paths
+- `tool-registry-architecture.md` — fixed `hermes_cli/toolsets.py` → `toolsets.py`
+
+### Remaining (MEDIUM/LOW)
+- 22 MEDIUM issues (function signatures, class names, line counts) — deferred to P3
+- 15+ LOW issues (line number offsets, outdated descriptions) — deferred to P4

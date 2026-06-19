@@ -97,7 +97,7 @@ Added `minimax-oauth` as a first-class provider, using PKCE device-code flow (po
 - `auth_type="oauth_minimax"` provider type, alongside device-code/external OAuth
 - Aliases: `minimax-portal` / `minimax-global` / `minimax_oauth`
 - Standard OAuth2 refresh_token grant auto-renewal, `invalid_grant` / `refresh_token_reused` triggers relogin
-- Interfaces with MiniMax-M2.7 model (`agent/minimax_oauth_provider.py`)
+- Interfaces with MiniMax-M2.7 model via auxiliary client
 
 ### Step Plan (v2026.4.18+)
 

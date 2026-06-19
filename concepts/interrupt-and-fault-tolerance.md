@@ -83,5 +83,5 @@ HERMES_API_TIMEOUT=1800.0             # API total timeout (seconds)
 
 - `agent/error_classifier.py` — Structured API error classification (13 FailoverReason types)
 - `run_agent.py` — Interrupt mechanism, retry loop
-- `tools/credential_pool.py` — Credential pool
+- `agent/credential_pool.py` — Credential pool
 - `tools/interrupt.py` — Interrupt tool

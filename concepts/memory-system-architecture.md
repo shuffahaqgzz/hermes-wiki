@@ -4,7 +4,7 @@ created: 2026-04-07
 updated: 2026-06-13
 type: concept
 tags: [memory, architecture, module]
-sources: [tools/memory_tool.py, agent/memory_manager.py, agent/memory_provider.py, agent/builtin_memory_provider.py, run_agent.py, agent/prompt_builder.py, plugins/memory/__init__.py]
+sources: [tools/memory_tool.py, agent/memory_manager.py, agent/memory_provider.py]
 confidence: high
 
 ---
@@ -75,7 +75,7 @@ The memory tool is **not in the standard tool registry** — it is explicitly in
 - `tools/memory_tool.py` — MemoryStore class + memory tool schema (561 lines)
 - `agent/memory_manager.py` — MemoryManager orchestration layer (367 lines)
 - `agent/memory_provider.py` — MemoryProvider ABC interface (232 lines)
-- `agent/builtin_memory_provider.py` — Built-in Provider (114 lines)
+- `agent/memory_provider.py` — Abstract base class for pluggable memory providers
 - `plugins/memory/` — 8 external Provider plugins
 - `run_agent.py` — Agent integration (tool interception, prefetch, sync, flush)
 - `agent/prompt_builder.py` — MEMORY_GUIDANCE system prompt
