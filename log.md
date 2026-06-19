@@ -134,7 +134,7 @@ Based on deep source code analysis, completed 16 topics:
 
 ## [2026-06-13] create | Missing directories created
 - Created: `raw/{articles,papers,transcripts,assets}`, `comparisons/`, `queries/`, `_archive/`
-- Set `WIKI_PATH=/home/infra/hermes-wiki` in `~/.hermes/.env`
+- Set `WIKI_PATH=~/hermes-wiki` in `~/.hermes/.env`
 - Wiki now fully matches latest llm-wiki skill spec directory structure
 
 ## [2026-06-13] update | P2: Confidence tagging + page splitting
