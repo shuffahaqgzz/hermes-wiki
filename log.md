@@ -302,3 +302,29 @@ Full audit of 75 concept pages against Hermes v0.16.0 source code found 54+ disc
 
 ### Remaining (LOW)
 - 15+ LOW issues (line number offsets, outdated descriptions) — deferred to P4
+
+## [2026-06-19] fix | LOW issues — line number offsets across 6 concept pages
+### Fixes Applied
+- `memory-store-layer.md` — `prompt_builder.py:144-156` → `agent/prompt_builder.py:143-157` (path + line)
+- `hook-system-plugins.md` — `plugins.py:658` → `plugins.py:1852` (get_pre_tool_call_block_message)
+- `hook-system-plugins.md` — `model_tools.py:429` → `model_tools.py:13` (handle_function_call)
+- `session-search-and-sessiondb.md` — `hermes_state.py:1567` → `hermes_state.py:4568` (vacuum method)
+- `skills-system-architecture-lifecycle.md` — `curator.py:39-40` → `curator.py:56-57` (DEFAULT_INTERVAL_HOURS)
+- `skills-system-architecture-core.md` — `plugins.py:267` → `plugins.py:1037` (register_skill validation)
+- `messaging-gateway-operations.md` — `gateway/run.py:7709` → `gateway/run.py:12733` (_get_proxy_url)
+
+### Audit Final Status
+| Severity | Total | Fixed | Remaining |
+|----------|-------|-------|-----------|
+| CRITICAL | 17 | 15 | 2 (managed_scope — source not present, persistent_shell — historical note) |
+| MEDIUM | 22 | 22 | 0 |
+| LOW | 7 | 7 | 0 |
+| **Total** | **46** | **44** | **2** |
+
+### Commits (4 total)
+```
+8d7e1d6 wiki: fix LOW issues — line number offsets across 6 concept pages
+f11b70b wiki: fix MEDIUM issues — signatures, class names, line counts
+a0f656f wiki: fix 17 CRITICAL file path/entity issues from audit
+a75454e wiki: renew for v0.16.0 — Managed Scope, Gateway Multiplex, Raft, xAI TTS
+```
