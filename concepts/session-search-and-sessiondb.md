@@ -172,7 +172,7 @@ class SessionDB:
 
 - New `state_meta` key/value table stores last run timestamp (key: `last_auto_prune`)
 - Shared across all Hermes processes under same `HERMES_HOME`, no-op within `min_interval_hours`
-- **Smart VACUUM**: Only executes VACUUM when `pruned > 0` (`hermes_state.py:1567`), empty cleanups don't waste I/O
+- **Smart VACUUM**: Only executes VACUUM when `pruned > 0` (`hermes_state.py:4568`), empty cleanups don't waste I/O
 - Never throws exceptions—failures log warning without affecting startup
 
 ## `/usage` Displays Account Limits (v2026.4.18+)

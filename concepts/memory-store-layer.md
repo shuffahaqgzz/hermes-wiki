@@ -120,7 +120,7 @@ Entry 2
 }
 ```
 
-Guidance in the system prompt (`prompt_builder.py:144-156`):
+Guidance in the system prompt (`agent/prompt_builder.py:143-157`):
 
 ```text
 MEMORY_GUIDANCE:

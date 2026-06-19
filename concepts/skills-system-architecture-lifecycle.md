@@ -93,8 +93,8 @@ New **auxiliary model-driven background maintenance mechanism** (`agent/curator.
 ### Trigger Logic
 
 Enabled by default, **inactivity-triggered** (no cron daemon): checks at CLI startup + gateway startup, only runs when two conditions are met:
-1. Last run > `interval_hours` (default `24 * 7 = 168`, i.e. 7 days, `agent/curator.py:39`)
-2. Agent has been idle > `min_idle_hours` (default `2`, `agent/curator.py:40`)
+1. Last run > `interval_hours` (default `24 * 7 = 168`, i.e. 7 days, `agent/curator.py:56`)
+2. Agent has been idle > `min_idle_hours` (default `2`, `agent/curator.py:57`)
 
 In Gateway mode, also hooks into the cron-ticker thread for periodic checks.
 

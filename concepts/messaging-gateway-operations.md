@@ -112,7 +112,7 @@ GATEWAY_PROXY_KEY=<matches upstream API_SERVER_KEY>
 
 ### Implementation Location
 
-`gateway/run.py:7709` onwards:
+`gateway/run.py:12733` onwards:
 - `_get_proxy_url()` — checks env var first, then config.yaml
 - `_run_agent_via_proxy()` — HTTP + SSE streaming forwarding, parses streaming response
 - `_run_agent()` — uses proxy path when proxy_url is detected, otherwise uses local agent

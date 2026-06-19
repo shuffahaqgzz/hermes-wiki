@@ -134,7 +134,7 @@ def register(ctx):
 
 `PluginContext.register_skill()` internally stores it as a qualified name in `{plugin_name}:{name}` format. For example, the `deploy` skill registered by plugin `myops` has the actual name `myops:deploy`.
 
-**Validation rules** (`hermes_cli/plugins.py:267`):
+**Validation rules** (`hermes_cli/plugins.py:1037`):
 - `name` cannot contain `:` (namespace is automatically derived from plugin name)
 - `name` must match `[a-zA-Z0-9_-]+`
 - `path` must point to an existing SKILL.md

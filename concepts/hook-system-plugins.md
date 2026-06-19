@@ -106,11 +106,11 @@ def my_pre_tool_call(tool_name, args):
         return {"action": "block", "message": "Destructive commands disabled by policy"}
 ```
 
-The framework collects return values in `get_pre_tool_call_block_message()` (`hermes_cli/plugins.py:658`), and the **first** `{"action": "block", "message": ...}` takes effect:
+The framework collects return values in `get_pre_tool_call_block_message()` (`hermes_cli/plugins.py:1852`), and the **first** `{"action": "block", "message": ...}` takes effect:
 - Tool execution is skipped (doesn't enter `registry.dispatch`)
 - `message` returned to model as tool result; all side effects skipped
 
-**Both execution paths covered**: `handle_function_call()` (`model_tools.py:429`) and `run_agent.py _invoke_tool` (sequential and parallel). To avoid double triggering, pass `skip_pre_tool_call_hook=True` when `run_agent.py` already checked.
+**Both execution paths covered**: `handle_function_call()` (`model_tools.py:13`) and `run_agent.py _invoke_tool` (sequential and parallel). To avoid double triggering, pass `skip_pre_tool_call_hook=True` when `run_agent.py` already checked.
 
 **Typical use cases**: Security policy, quota/rate limiting, whitelist mode, approval flow.
 
