@@ -5,6 +5,8 @@ updated: 2026-04-11
 type: concept
 tags: [architecture, cli, terminal, ux]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: medium
+
 ---
 
 # CLI Architecture and Terminal Interaction Design

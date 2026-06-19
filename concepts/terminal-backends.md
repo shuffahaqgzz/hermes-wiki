@@ -5,6 +5,8 @@ updated: 2026-04-29
 type: concept
 tags: [architecture, environments, terminal, isolation]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: medium
+
 ---
 
 # Terminal Backends and Environment Abstraction Layer

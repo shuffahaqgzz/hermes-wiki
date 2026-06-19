@@ -1,10 +1,12 @@
 ---
 title: Toolsets System
 created: 2026-04-07
-updated: 2026-04-07
+updated: 2026-06-13
 type: concept
 tags: [toolset, tool, tool-registry, architecture]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: high
+
 ---
 
 # Toolsets System
@@ -14,6 +16,8 @@ sources: [hermes-agent source code analysis 2026-04-07]
 Toolsets is the **tool grouping system** for Hermes Agent, allowing tools to be combined into meaningful collections and enabling different toolsets for different scenarios/platforms.
 
 ## Core Design
+
+Toolsets are defined in `toolsets.py` as a dictionary mapping names to tool collections. Each entry specifies a set of direct tools and optionally includes other toolsets, which are resolved recursively at startup.
 
 ```python
 # toolsets.py
@@ -52,81 +56,6 @@ _HERMES_CORE_TOOLS = [
 ]
 ```
 
-## Toolset Definitions
-
-```python
-TOOLSETS = {
-    # Basic toolset
-    "web": {
-        "description": "Web research and content extraction tools",
-        "tools": ["web_search", "web_extract"],
-        "includes": []  # Does not include other toolsets
-    },
-    
-    # Composite toolset
-    "debugging": {
-        "description": "Debugging and troubleshooting toolkit",
-        "tools": ["terminal", "process"],
-        "includes": ["web", "file"]  # Combines other toolsets
-    },
-    
-    # Platform-specific toolset
-    "hermes-telegram": {
-        "description": "Telegram bot toolset",
-        "tools": _HERMES_CORE_TOOLS,  # Uses core tool list
-        "includes": []
-    },
-    
-    "hermes-acp": {
-        "description": "Editor integration (VS Code, Zed, JetBrains)",
-        "tools": [...],  # Coding-specific, no messaging/audio/clarify
-        "includes": []
-    },
-    
-    "hermes-api-server": {
-        "description": "OpenAI-compatible API server",
-        "tools": [...],  # Full toolset, no interactive UI tools
-        "includes": []
-    },
-    
-    # Note: "all" is not an entry in TOOLSETS
-    # It is handled as a special case in resolve_toolset()
-    # if name in {"all", "*"}: ...
-}
-```
-
-## Recursive Resolution
-
-```python
-def resolve_toolset(name: str, visited: Set[str] = None) -> List[str]:
-    """Recursively resolve toolsets, handling composite dependencies"""
-    
-    # Special alias: all or *
-    if name in {"all", "*"}:
-        all_tools = set()
-        for toolset_name in get_toolset_names():
-            resolved = resolve_toolset(toolset_name, visited.copy())
-            all_tools.update(resolved)
-        return list(all_tools)
-    
-    # Cycle detection
-    if name in visited:
-        return []  # Silent return
-    
-    visited.add(name)
-    toolset = TOOLSETS.get(name)
-    
-    # Collect direct tools
-    tools = set(toolset.get("tools", []))
-    
-    # Recursively resolve included toolsets
-    for included_name in toolset.get("includes", []):
-        included_tools = resolve_toolset(included_name, visited)
-        tools.update(included_tools)
-    
-    return list(tools)
-```
-
 ## Platform Toolsets
 
 | Toolset | Platform | Features |
@@ -149,75 +78,6 @@ def resolve_toolset(name: str, visited: Set[str] = None) -> List[str]:
 | `hermes-acp` | Editor integration | Coding-specific |
 | `hermes-api-server` | HTTP API | Access via HTTP |
 
-## Plugin Extensions
-
-Toolsets support dynamic plugin registration:
-
-```python
-def _get_plugin_toolset_names() -> Set[str]:
-    """Return toolset names registered by plugins"""
-    from tools.registry import registry
-    return {
-        entry.toolset
-        for entry in registry._tools.values()
-        if entry.toolset not in TOOLSETS
-    }
-```
-
-## Tool Registry
-
-```python
-# tools/registry.py
-class ToolRegistry:
-    def register(self, name, toolset, schema, handler, ...):
-        """Register a tool to the central registry (requires toolset parameter)"""
-    
-    def get_schema(self, name):
-        """Get the schema definition for a tool"""
-    
-    def get_all_tool_names(self):
-        """Get all registered tool names"""
-```
-
-Each tool file auto-registers on import:
-
-```python
-# tools/terminal_tool.py
-from tools.registry import registry
-
-registry.register(
-    name="terminal",
-    toolset="terminal",
-    schema=TERMINAL_SCHEMA,
-    handler=terminal_handler,
-    ...
-)
-```
-
-## Tool Enable/Disable
-
-Managed via the `hermes tools` command or configuration:
-
-```yaml
-# ~/.hermes/config.yaml
-tools:
-  disabled:
-    telegram: ["image_generate"]
-    discord: ["text_to_speech"]
-```
-
-## File Dependency Chain
-
-```
-tools/registry.py  (no dependencies — imported by all tool files)
-       ↑
-tools/*.py  (each calls registry.register() on import)
-       ↑
-model_tools.py  (imports tools/registry + triggers tool discovery)
-       ↑
-run_agent.py, cli.py, batch_runner.py, environments/
-```
-
 ## Related Pages
 
 - [[tool-registry-architecture]] — Central tool registry (Registry organizes tools by toolset)
@@ -230,3 +90,7 @@ run_agent.py, cli.py, batch_runner.py, environments/
 - `tools/registry.py` — Central tool registry
 - `model_tools.py` — Tool orchestration, `_discover_tools()`, `handle_function_call()`
 - `hermes_cli/tools_config.py` — Tool enable/disable configuration
+
+## See Also
+
+- [[toolsets-system-details]] — Toolset definitions, resolution, registry, and enable/disable

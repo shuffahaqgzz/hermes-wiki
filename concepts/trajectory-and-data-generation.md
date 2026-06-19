@@ -5,6 +5,8 @@ updated: 2026-04-14
 type: concept
 tags: [architecture, data-generation, training, trajectory, batch-runner]
 sources: [agent/trajectory.py, batch_runner.py, toolset_distributions.py, environments/, run_agent.py]
+confidence: high
+
 ---
 
 # Trajectory Storage and Training Data Generation

@@ -5,6 +5,8 @@ updated: 2026-04-07
 type: concept
 tags: [architecture, tool, performance, concurrency]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: medium
+
 ---
 
 # Parallel Tool Execution — Intelligent Concurrency Safety Detection

@@ -5,6 +5,8 @@ updated: 2026-04-10
 type: concept
 tags: [context, references, input, architecture]
 sources: [agent/context_references.py, cli.py]
+confidence: medium
+
 ---
 
 # Context References (@ Reference System)

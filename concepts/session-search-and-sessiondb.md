@@ -5,6 +5,8 @@ updated: 2026-04-18
 type: concept
 tags: [session-search, session-store, memory, architecture]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: medium
+
 ---
 
 # Session Search and SessionDB

@@ -5,6 +5,8 @@ updated: 2026-04-10
 type: concept
 tags: [cli, theme, customization]
 sources: [hermes_cli/skin_engine.py]
+confidence: medium
+
 ---
 
 # Skin Engine

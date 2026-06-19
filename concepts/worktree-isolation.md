@@ -5,6 +5,8 @@ updated: 2026-04-10
 type: concept
 tags: [git, worktree, isolation, parallel]
 sources: [cli.py, hermes_cli/main.py, cli-config.yaml.example]
+confidence: high
+
 ---
 
 # Git Worktree Isolation

@@ -5,6 +5,8 @@ updated: 2026-04-10
 type: concept
 tags: [sandbox, code-execution, tools, architecture]
 sources: [tools/code_execution_tool.py]
+confidence: medium
+
 ---
 
 # Code Execution Sandbox

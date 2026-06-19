@@ -5,6 +5,8 @@ updated: 2026-04-18
 type: concept
 tags: [architecture, module, provider, transport, api-dispatch]
 sources: [agent/transports/base.py, agent/transports/anthropic.py, agent/transports/chat_completions.py, agent/transports/bedrock.py, agent/transports/codex.py, agent/transports/types.py, agent/transports/__init__.py, run_agent.py]
+confidence: high
+
 ---
 
 # Provider Transport — Unified API Path Abstraction
