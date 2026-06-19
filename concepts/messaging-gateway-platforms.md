@@ -42,7 +42,7 @@ Part of [[messaging-gateway-architecture]].
 
 ```python
 # gateway/platforms/base.py
-class BasePlatform:
+class BasePlatformAdapter(ABC):
     """Platform adapter base class"""
     
     def __init__(self, config: dict, gateway):

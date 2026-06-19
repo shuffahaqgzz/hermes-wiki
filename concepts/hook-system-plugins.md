@@ -13,7 +13,7 @@ Part of [[hook-system-architecture]].
 
 # Plugin System
 
-The Plugin System (609 lines) supports plugins registering **tools, hook callbacks, CLI subcommands**, and injecting messages into conversations. See [[hook-system-architecture]] for the three-tier plugin source model.
+The Plugin System (2038 lines) supports plugins registering **tools, hook callbacks, CLI subcommands**, and injecting messages into conversations. See [[hook-system-architecture]] for the three-tier plugin source model.
 
 ## PluginContext — Plugin API Surface
 
@@ -50,14 +50,25 @@ class PluginManager:
 
 ```python
 VALID_HOOKS = {
-    "pre_tool_call",      # Before tool call
-    "post_tool_call",     # After tool call
-    "pre_llm_call",       # Before LLM call
-    "post_llm_call",      # After LLM call
-    "pre_api_request",    # Before API request
-    "post_api_request",   # After API request
-    "on_session_start",   # Session start
-    "on_session_end",     # Session end
+    "pre_tool_call",              # Before tool call
+    "post_tool_call",             # After tool call
+    "transform_terminal_output",  # Transform terminal output
+    "transform_tool_result",      # Transform tool result
+    "transform_llm_output",       # Transform LLM output before user sees it
+    "pre_llm_call",               # Before LLM call
+    "post_llm_call",              # After LLM call
+    "pre_api_request",            # Before API request
+    "post_api_request",           # After API request
+    "api_request_error",          # On API request error
+    "on_session_start",           # Session start
+    "on_session_end",             # Session end
+    "on_session_finalize",        # Session finalize
+    "on_session_reset",           # Session reset
+    "subagent_start",             # Subagent starts
+    "subagent_stop",              # Subagent stops
+    "pre_gateway_dispatch",       # Gateway pre-dispatch (can skip/rewrite)
+    "pre_approval_request",       # Before approval request
+    "post_approval_response",     # After approval response
 }
 ```
 

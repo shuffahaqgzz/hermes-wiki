@@ -76,7 +76,7 @@ while api_call_count < self.max_iterations and self.iteration_budget.remaining >
 ## Related Files
 
 - `run_agent.py` — AIAgent class implementation
-- `agent/prompt_builder.py` — System prompt assembly (959 lines)
+- `agent/prompt_builder.py` — System prompt assembly (1621 lines)
 - `model_tools.py` — Tool orchestration
 - `agent/context_compressor.py` — Context compression
 - `agent/prompt_caching.py` — Anthropic prompt caching

@@ -141,7 +141,7 @@ def register(ctx):
 
 ### Dispatch Logic
 
-`skill_view(name)` at `tools/skills_tool.py:822` detects the `:` separator:
+`skill_view(name)` at `tools/skills_tool.py:855` detects the `:` separator:
 - **Name with `:`** → `parse_qualified_name(name)` → routes to `_serve_plugin_skill(namespace, bare)`
 - **Bare name** → continues with the original `~/.hermes/skills/` flat tree scan
 
@@ -164,11 +164,11 @@ Design rationale:
 
 | Symbol | Location | Purpose |
 |---|---|---|
-| `PluginContext.register_skill()` | `hermes_cli/plugins.py:267` | Plugin registration entry point |
+| `PluginContext.register_skill()` | `hermes_cli/plugins.py:1037` | Plugin registration entry point |
 | `PluginManager._plugin_skills` | `hermes_cli/plugins.py` | Registry storage |
-| `parse_qualified_name()` | `agent/skill_utils.py:451` | Decompose `ns:bare` |
+| `parse_qualified_name()` | `agent/skill_utils.py:652` | Decompose `ns:bare` |
 | `is_valid_namespace()` | `agent/skill_utils.py` | Namespace validity check |
-| `_serve_plugin_skill()` | `tools/skills_tool.py:718` | Load + protection + banner |
+| `_serve_plugin_skill()` | `tools/skills_tool.py:751` | Load + protection + banner |
 | `_INJECTION_PATTERNS` | `tools/skills_tool.py` (module level) | Injection detection shared with local skills |
 
 ## See Also

@@ -81,7 +81,7 @@ Terminal prints: 💾 Skill "docker-network-debug" created
 
 ## Curator — Background Skill Maintenance (v2026.4.23+)
 
-New **auxiliary model-driven background maintenance mechanism** (`agent/curator.py`, 869 lines + `hermes_cli/curator.py`, 235 lines + `tools/skill_usage.py`). Periodically reviews **agent-created** skills, tracks usage, and archives idle skills through state machine transitions.
+New **auxiliary model-driven background maintenance mechanism** (`agent/curator.py`, 1835 lines + `hermes_cli/curator.py`, 598 lines + `tools/skill_usage.py`). Periodically reviews **agent-created** skills, tracks usage, and archives idle skills through state machine transitions.
 
 ### Invariants (load-bearing invariants)
 
@@ -137,7 +137,7 @@ hermes curator restore <skill>  # Restore from archive
 
 ## Rejecting Writes to Pinned Skills (v2026.4.23+)
 
-`tools/skill_manager_tool.py:134` adds `_pinned_guard(name)`, intercepting pinned skill modifications on the `skill_manage` create/update/archive/delete paths:
+`tools/skill_manager_tool.py:137` adds `_pinned_guard(name)`, intercepting pinned skill modifications on the `skill_manage` create/update/archive/delete paths:
 
 ```python
 if rec.get("pinned"):

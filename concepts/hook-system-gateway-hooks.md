@@ -13,7 +13,7 @@ Part of [[hook-system-architecture]].
 
 # Gateway Hooks
 
-Gateway Hooks is a **lightweight event system** (170 lines) that triggers handlers at key points in the gateway lifecycle.
+Gateway Hooks is a **lightweight event system** (227 lines) that triggers handlers at key points in the gateway lifecycle.
 
 ## HookRegistry
 

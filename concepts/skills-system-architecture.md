@@ -72,7 +72,7 @@ See [[skills-system-architecture-lifecycle]] for all lifecycle management detail
 
 ## Related Files
 
-- `tools/skills_tool.py` — Skill tool implementation (1378 lines)
+- `tools/skills_tool.py` — Skill tool implementation (1612 lines)
 - `agent/prompt_builder.py` — Prompt building and skill index
 - `agent/skill_utils.py` — Skill parsing utility functions
 - `agent/skill_commands.py` — Skill slash commands

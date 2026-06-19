@@ -72,11 +72,11 @@ The memory tool is **not in the standard tool registry** — it is explicitly in
 
 ## Related Files
 
-- `tools/memory_tool.py` — MemoryStore class + memory tool schema (561 lines)
-- `agent/memory_manager.py` — MemoryManager orchestration layer (367 lines)
-- `agent/memory_provider.py` — MemoryProvider ABC interface (232 lines)
+- `tools/memory_tool.py` — MemoryStore class + memory tool schema (811 lines)
+- `agent/memory_manager.py` — MemoryManager orchestration layer (857 lines)
+- `agent/memory_provider.py` — MemoryProvider ABC interface (296 lines)
 - `agent/memory_provider.py` — Abstract base class for pluggable memory providers
 - `plugins/memory/` — 8 external Provider plugins
 - `run_agent.py` — Agent integration (tool interception, prefetch, sync, flush)
 - `agent/prompt_builder.py` — MEMORY_GUIDANCE system prompt
-- `tools/session_search_tool.py` — Session Search tool (FTS5 + LLM summary, 505 lines)
+- `tools/session_search_tool.py` — Session Search tool (FTS5 + LLM summary, 784 lines)

@@ -284,3 +284,21 @@ Full audit of 75 concept pages against Hermes v0.16.0 source code found 54+ disc
 ### Remaining (MEDIUM/LOW)
 - 22 MEDIUM issues (function signatures, class names, line counts) — deferred to P3
 - 15+ LOW issues (line number offsets, outdated descriptions) — deferred to P4
+
+## [2026-06-19] fix | MEDIUM issues — signatures, class names, line counts (12 pages)
+### Fixes Applied
+- `messaging-gateway-architecture.md` — `process_event` → `_handle_message`, fix SessionStore methods
+- `messaging-gateway-platforms.md` — `BasePlatform` → `BasePlatformAdapter(ABC)`
+- `hook-system-plugins.md` — VALID_HOOKS 8 → 19, line count 609 → 2038
+- `hook-system-architecture.md` — line counts 170 → 227, 609 → 2038
+- `hook-system-gateway-hooks.md` — line count 170 → 227
+- `skills-system-architecture.md` — skills_tool.py 1378 → 1612
+- `skills-system-architecture-core.md` — fix 4 line numbers
+- `skills-system-architecture-lifecycle.md` — curator.py 869→1835, 235→598, _pinned_guard 134→137
+- `memory-system-architecture.md` — 4 line counts updated
+- `prompt-builder-architecture.md` — 959 → 1621
+- `agent-loop-and-prompt-assembly.md` — 959 → 1621
+- `system-prompt-construction-details.md` — 959 → 1621
+
+### Remaining (LOW)
+- 15+ LOW issues (line number offsets, outdated descriptions) — deferred to P4

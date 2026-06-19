@@ -67,7 +67,7 @@ Platform adapter receives
   ↓
 Create MessageEvent
   ↓
-GatewayRunner.process_event(event)
+GatewayRunner._handle_message(event)
   ↓
 Parse slash commands (if any)
   ↓
@@ -90,11 +90,8 @@ class SessionStore:
     def get_or_create_session(self, chat_id, platform):
         """Get or create session"""
     
-    def save_session(self, session_id, messages):
-        """Save session"""
-    
-    def get_session(self, session_id):
-        """Get session"""
+    def update_session(self, session_key, last_prompt_tokens=None):
+        """Update lightweight session metadata after an interaction"""
 ```
 
 ## Slash Commands

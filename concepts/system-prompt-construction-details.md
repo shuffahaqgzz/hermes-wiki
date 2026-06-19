@@ -159,7 +159,7 @@ DEVELOPER_ROLE_MODELS = ("gpt-5", "codex")
 
 ## Related Files
 
-- `agent/prompt_builder.py` — System prompt assembly (959 lines)
+- `agent/prompt_builder.py` — System prompt assembly (1621 lines)
 - `run_agent.py` — AIAgent class implementation
 - `model_tools.py` — Tool orchestration
 - `agent/context_compressor.py` — Context compression

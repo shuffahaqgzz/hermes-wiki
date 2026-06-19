@@ -12,7 +12,7 @@ confidence: high
 
 ## Overview
 
-Prompt Builder is located in `agent/prompt_builder.py` (44KB/959 lines), responsible for **assembling system prompts**—identity definition, platform prompts, skill index, context files. All functions are stateless, called by `AIAgent._build_system_prompt()` to concatenate modules.
+Prompt Builder is located in `agent/prompt_builder.py` (78KB/1621 lines), responsible for **assembling system prompts**—identity definition, platform prompts, skill index, context files. All functions are stateless, called by `AIAgent._build_system_prompt()` to concatenate modules.
 
 Core principle: **System prompt is modularly assembled, each component can be independently tested and replaced.**
 

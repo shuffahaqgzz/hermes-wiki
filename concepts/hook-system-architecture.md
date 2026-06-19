@@ -61,7 +61,7 @@ Plugin System supports plugins registering **tools, hook callbacks, CLI subcomma
 | Scope | Gateway mode only | CLI + Gateway |
 | Registration | Directory scan (HOOK.yaml) | Directory/entry-point scan (plugin.yaml) |
 | Features | Event notification | Tool registration + hooks + CLI commands + message injection |
-| Complexity | Lightweight (170 lines) | Complete (609 lines) |
+| Complexity | Lightweight (227 lines) | Complete (2038 lines) |
 | Use cases | Startup notification, audit, monitoring | Extend tools, custom behavior, third-party integration |
 
 ### Error Isolation
