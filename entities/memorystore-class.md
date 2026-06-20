@@ -5,6 +5,8 @@ updated: 2026-04-07
 type: entity
 tags: [component, memory, module]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: medium
+
 ---
 
 # MemoryStore Class

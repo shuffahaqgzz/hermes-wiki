@@ -5,6 +5,8 @@ updated: 2026-04-14
 type: concept
 tags: [architecture, data-generation, training, trajectory, batch-runner]
 sources: [agent/trajectory.py, batch_runner.py, toolset_distributions.py, environments/, run_agent.py]
+confidence: high
+
 ---
 
 # Trajectory Storage and Training Data Generation
@@ -130,19 +132,15 @@ run_browser_tasks.sh           # Browser task batch script
 example_browser_tasks.jsonl    # Sample browser task dataset
 ```
 
-## RL Training Environments (environments/)
+## RL Training Environments
 
 Reinforcement learning environments integrated with the Tinker-Atropos framework:
 
-| Environment | Purpose |
-|-------------|---------|
-| `hermes_base_env.py` | Base Agent environment |
-| `agentic_opd_env.py` | Agentic interaction environment |
-| `web_research_env.py` | Web research task environment |
-| `terminal_test_env/` | Terminal command testing environment |
-| `hermes_swe_env/` | Software engineering task environment |
-| `tool_call_parsers/` | Tool call parsers |
-| `agent_loop.py` | Bridge between the Agent loop and the environment |
+| Component | Purpose |
+|-----------|---------|
+| `agent/trajectory.py` | Trajectory saving utilities and static helpers |
+| `trajectory_compressor.py` | Trajectory compression for training data |
+| `datagen-config-examples/` | Configuration examples for data generation tasks |
 
 ## Do Regular Users Need to Care?
 

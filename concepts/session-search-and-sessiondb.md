@@ -5,6 +5,8 @@ updated: 2026-04-18
 type: concept
 tags: [session-search, session-store, memory, architecture]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: medium
+
 ---
 
 # Session Search and SessionDB
@@ -16,19 +18,21 @@ sources: [hermes-agent source code analysis 2026-04-07]
 ## SessionDB
 
 ```python
-# hermes_state.py
 class SessionDB:
-    """SQLite session store, supports FTS5 search"""
+    """SQLite-based session persistence store"""
     
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: Path = None, read_only: bool = False):
         # Create session table and FTS5 virtual table
         ...
     
-    def save_session(self, session_id, messages, ...):
-        """Save session to database"""
+    def create_session(self, session_id, ...):
+        """Create a new session row"""
     
-    def search_sessions(self, query, ...):
-        """FTS5 full-text search"""
+    def append_message(self, session_id, message, ...):
+        """Append a message to a session"""
+    
+    def search_sessions(self, source, limit, offset):
+        """List sessions with pagination"""
 ```
 
 ## FTS5 Search
@@ -168,7 +172,7 @@ class SessionDB:
 
 - New `state_meta` key/value table stores last run timestamp (key: `last_auto_prune`)
 - Shared across all Hermes processes under same `HERMES_HOME`, no-op within `min_interval_hours`
-- **Smart VACUUM**: Only executes VACUUM when `pruned > 0` (`hermes_state.py:1567`), empty cleanups don't waste I/O
+- **Smart VACUUM**: Only executes VACUUM when `pruned > 0` (`hermes_state.py:4568`), empty cleanups don't waste I/O
 - Never throws exceptions—failures log warning without affecting startup
 
 ## `/usage` Displays Account Limits (v2026.4.18+)

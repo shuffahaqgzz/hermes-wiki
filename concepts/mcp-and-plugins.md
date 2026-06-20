@@ -1,10 +1,12 @@
 ---
 title: MCP Integration and Plugin System
 created: 2026-04-07
-updated: 2026-04-07
+updated: 2026-06-13
 type: concept
 tags: [architecture, mcp, plugins, extensibility]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: high
+
 ---
 
 # MCP Integration and Plugin System
@@ -13,145 +15,19 @@ sources: [hermes-agent source code analysis 2026-04-07]
 
 Hermes achieves extensibility through **MCP (Model Context Protocol)** and the **Plugin System**, allowing connection to external tools and custom behaviors.
 
-## MCP Integration
+## Overview
 
-```python
-# tools/mcp_tool.py (~2176 lines)
+### MCP Integration
 
-class MCPServerTask:
-    """MCP server task"""
-    
-    def __init__(self, config: dict):
-        self.servers = {}
-        self.tools = {}
-    
-    async def connect_server(self, name: str, config: dict):
-        """Connect to MCP server"""
-        transport = config.get("transport", "stdio")
-        
-        if transport == "stdio":
-            process = await asyncio.create_subprocess_exec(
-                *config["command"],
-                stdin=asyncio.subprocess.PIPE,
-                stdout=asyncio.subprocess.PIPE,
-            )
-            self.servers[name] = {
-                "process": process,
-                "transport": transport,
-            }
-        elif transport == "http":
-            self.servers[name] = {
-                "url": config["url"],
-                "transport": transport,
-            }
-        
-        # Get server tools
-        tools = await self._list_tools(name)
-        for tool in tools:
-            self.tools[f"{name}:{tool['name']}"] = tool
-    
-    async def call_tool(self, tool_name: str, args: dict) -> dict:
-        """Call MCP tool"""
-        server_name, tool_name = tool_name.split(":", 1)
-        server = self.servers[server_name]
-        
-        if server["transport"] == "stdio":
-            return await self._call_stdio_tool(server, tool_name, args)
-        elif server["transport"] == "http":
-            return await self._call_http_tool(server, tool_name, args)
-```
+Hermes connects to external tool servers using the Model Context Protocol. MCP servers can be connected via **stdio** (subprocess) or **HTTP** transport. Each server exposes a set of tools that are registered into the agent's tool registry using a `server:tool` naming convention. See [[mcp-and-plugins-implementation#mcp-integration]] for implementation details.
 
-### MCP OAuth Support
+Hermes also supports **OAuth** and **API key** authentication for MCP servers, enabling secure connections to remote tool providers. See [[mcp-and-plugins-implementation#mcp-oauth-support]] for details.
 
-```python
-# tools/mcp_oauth.py
+### Plugin System
 
-async def authenticate_mcp_server(server_config: dict) -> dict:
-    """MCP server OAuth authentication"""
-    auth_type = server_config.get("auth", {}).get("type")
-    
-    if auth_type == "oauth":
-        # Implement OAuth flow
-        auth_url = server_config["auth"]["url"]
-        client_id = server_config["auth"]["client_id"]
-        # ...
-        return {"access_token": token, "expires_at": expires}
-    
-    elif auth_type == "api_key":
-        return {"api_key": server_config["auth"]["api_key"]}
-    
-    return {}
-```
+Plugins extend Hermes through a hook-based architecture. Plugins implement lifecycle methods (`on_load`, `on_unload`) and register callbacks for hooks such as `on_session_start`, `pre_llm_call`, `post_llm_call`, `on_tool_call`, and `on_session_end`. See [[mcp-and-plugins-implementation#plugin-system]] for the full implementation.
 
-## Plugin System
-
-```python
-# hermes_cli/plugins.py
-
-class Plugin:
-    """Plugin base class"""
-    
-    name: str = ""
-    version: str = "1.0.0"
-    description: str = ""
-    
-    def on_load(self):
-        """Called when plugin loads"""
-        pass
-    
-    def on_unload(self):
-        """Called when plugin unloads"""
-        pass
-
-# Hook system
-_HOOKS = {
-    "on_session_start": [],
-    "pre_llm_call": [],
-    "post_llm_call": [],
-    "on_tool_call": [],
-    "on_session_end": [],
-}
-
-def register_hook(hook_name: str, callback: callable):
-    """Register hook callback"""
-    if hook_name in _HOOKS:
-        _HOOKS[hook_name].append(callback)
-
-def invoke_hook(hook_name: str, **kwargs) -> list:
-    """Invoke hook"""
-    results = []
-    for callback in _HOOKS.get(hook_name, []):
-        try:
-            result = callback(**kwargs)
-            results.append(result)
-        except Exception as e:
-            logger.warning(f"Hook {hook_name} failed: {e}")
-    return results
-```
-
-### Memory Plugin
-
-```python
-# plugins/memory/__init__.py
-
-class MemoryPlugin(Plugin):
-    """Memory plugin (Honcho integration)"""
-    
-    name = "honcho-memory"
-    
-    def on_session_start(self, session_id: str, **kwargs):
-        """Warm cache when session starts"""
-        self._warm_cache(session_id)
-    
-    def pre_llm_call(self, user_message: str, **kwargs):
-        """Inject context before LLM call"""
-        context = self._fetch_context(user_message)
-        return {"context": context}
-    
-    def on_session_end(self, messages: list, **kwargs):
-        """Persist when session ends"""
-        self._persist_session(messages)
-```
+The built-in **Honcho Memory Plugin** demonstrates plugin capabilities: it warms a cache on session start, injects context before LLM calls, and persists session data on session end.
 
 ## Plugin CLI
 
@@ -198,6 +74,7 @@ plugins:
 - [[tool-registry-architecture]] — Plugins register tools via registry.register()
 - [[hook-system-architecture]] — Plugin hook system complements gateway event hooks
 - [[model-tools-dispatch]] — MCP tools integrated into orchestration layer via discover mechanism
+- [[mcp-and-plugins-implementation]] — Detailed MCP and Plugin implementation
 
 ## Related Files
 

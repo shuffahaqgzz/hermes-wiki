@@ -5,6 +5,8 @@ updated: 2026-04-08
 type: concept
 tags: [architecture, module, performance, cost-optimization, anthropic]
 sources: [agent/prompt_caching.py, run_agent.py]
+confidence: medium
+
 ---
 
 # Prompt Caching — Anthropic Cache Optimization Architecture

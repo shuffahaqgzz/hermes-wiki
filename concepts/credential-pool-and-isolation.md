@@ -5,6 +5,8 @@ updated: 2026-04-11
 type: concept
 tags: [architecture, credentials, security, isolation]
 sources: [agent/credential_pool.py, hermes_cli/auth.py]
+confidence: medium
+
 ---
 
 # Credential Pool and Environment Isolation System

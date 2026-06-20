@@ -5,6 +5,8 @@ updated: 2026-04-18
 type: concept
 tags: [architecture, module, provider, transport, api-dispatch]
 sources: [agent/transports/base.py, agent/transports/anthropic.py, agent/transports/chat_completions.py, agent/transports/bedrock.py, agent/transports/codex.py, agent/transports/types.py, agent/transports/__init__.py, run_agent.py]
+confidence: high
+
 ---
 
 # Provider Transport — Unified API Path Abstraction
@@ -57,12 +59,12 @@ class ProviderTransport(ABC):
 
 | Transport | File | Lines | api_mode | Coverage |
 |-----------|------|-------|----------|----------|
-| `AnthropicTransport` | `transports/anthropic.py` | 177 | `anthropic_messages` | Claude (direct, Nous Portal) |
-| `ChatCompletionsTransport` | `transports/chat_completions.py` | 387 | `chat_completions`, `openai`, etc. | OpenAI, OpenRouter, Gemini, xAI, custom OpenAI-compatible |
-| `ResponsesApiTransport` | `transports/codex.py` | 217 | `openai_responses` | OpenAI Codex, Responses API |
-| `BedrockTransport` | `transports/bedrock.py` | 154 | `bedrock_converse` | AWS Bedrock (Converse API) |
-| `NormalizedResponse` | `transports/types.py` | 142 | — | Shared response type |
-| Base class + registry | `transports/base.py` + `__init__.py` | 89 + 51 | — | ABC + `get_transport()` lazy discovery |
+| `AnthropicTransport` | `agent/transports/anthropic.py` | 177 | `anthropic_messages` | Claude (direct, Nous Portal) |
+| `ChatCompletionsTransport` | `agent/transports/chat_completions.py` | 387 | `chat_completions`, `openai`, etc. | OpenAI, OpenRouter, Gemini, xAI, custom OpenAI-compatible |
+| `ResponsesApiTransport` | `agent/transports/codex.py` | 217 | `openai_responses` | OpenAI Codex, Responses API |
+| `BedrockTransport` | `agent/transports/bedrock.py` | 154 | `bedrock_converse` | AWS Bedrock (Converse API) |
+| `NormalizedResponse` | `agent/transports/types.py` | 142 | — | Shared response type |
+| Base class + registry | `agent/transports/base.py` + `__init__.py` | 89 + 51 | — | ABC + `get_transport()` lazy discovery |
 
 ### Registry: Lazy Discovery
 
@@ -77,7 +79,7 @@ def register_transport(api_mode: str, transport_cls: type) -> None:
     ...
 ```
 
-The first call to `get_transport("anthropic_messages")` triggers the import of `transports/anthropic.py` — **deferred until actual use**, so startup isn't slowed by importing a bunch of SDKs.
+The first call to `get_transport("anthropic_messages")` triggers the import of `agent/transports/anthropic.py` — **deferred until actual use**, so startup isn't slowed by importing a bunch of SDKs.
 
 ## Integration Points in run_agent.py
 

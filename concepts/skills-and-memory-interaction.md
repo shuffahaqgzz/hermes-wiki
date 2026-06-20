@@ -5,6 +5,8 @@ updated: 2026-04-07
 type: concept
 tags: [skill, memory, architecture, best-practice]
 sources: [hermes-agent source code analysis 2026-04-07]
+confidence: medium
+
 ---
 
 # Skills and Memory Interaction
