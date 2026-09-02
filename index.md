@@ -52,6 +52,7 @@
 - [[messaging-gateway-architecture]] — 18+ platform unified gateway, platform adapter plugin-based, proxy mode
   - [[messaging-gateway-operations]] — systemd/launchd service, auto-restart, Gateway proxy mode
   - [[messaging-gateway-platforms]] — Platform support table, BasePlatform adapter, plugin registry, platform-specific features
+  - [[systemd-user-crashloop-journal-flood]] — Crash-looping user unit floods journal → systemctl status timeout; diagnosis + fix
 - [[model-tools-dispatch]] — Tool orchestration and dispatch, async bridging + dynamic schema adjustment + parameter type coercion
   - [[model-tools-dispatch-core-components]] — Async bridging, tool discovery, definition retrieval, argument coercion, dispatch
 - [[multi-agent-architecture]] — 4 runtime mechanisms (delegate_task/MoA/Background Review/send_message)

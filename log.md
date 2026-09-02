@@ -328,3 +328,30 @@ f11b70b wiki: fix MEDIUM issues — signatures, class names, line counts
 a0f656f wiki: fix 17 CRITICAL file path/entity issues from audit
 a75454e wiki: renew for v0.16.0 — Managed Scope, Gateway Multiplex, Raft, xAI TTS
 ```
+## [2026-09-02] ops | systemd user unit crash-loop → journal flood → systemctl timeout
+### Problem
+`systemctl --user status hermes-gateway --no-pager` timed out at ~10s
+(`subprocess.TimeoutExpired` in `hermes_cli/gateway.py:_run_systemctl`).
+Target unit was healthy (`active`); timeout was a journal-flood symptom from
+two other crash-looping units.
+
+### Root Cause
+- `hermes-gateway-kumachii.service` — `WorkingDirectory=/home/infra/.hermes/profiles/kumachii`
+  missing (profile deleted) → `status=200/CHDIR` → 958,121 restarts.
+- `hermes-dashboard.service` — auth unconfigured → `status=1/FAILURE` crash loop.
+Both had `Restart=always` + `StartLimitIntervalSec=0` (no restart rate-limit),
+flooding journal (3.6G).
+
+### Fixes Applied
+- `systemctl --user disable --now hermes-gateway-kumachii.service` (rc=0)
+- `systemctl --user disable --now hermes-dashboard.service` (rc=0)
+- `sudo journalctl --rotate` + `sudo journalctl --vacuum-time=7d` (freed 2.9G)
+
+### Verification
+- `systemctl --user status hermes-gateway` → 0.02s (was 10s timeout)
+- `journalctl --user` → 0.01s
+- `/var/log/journal` 3.6G → 509M
+- `hermes-gateway.service` remains `active`; disabled units `inactive`
+
+### New page
+`concepts/systemd-user-crashloop-journal-flood.md` + index.md entry.
